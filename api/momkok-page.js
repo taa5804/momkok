@@ -808,7 +808,7 @@ p{line-height:1.7;color:#334155;font-size:14.5px;}
 
 function handleDynamicSitemap(req, res) {
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=604800, stale-while-revalidate=2592000");
   const lastmod = new Date().toISOString().split("T")[0];
   const sub = String(req.query.sub || "index").trim();
   const allUnivs = loadUnivs();
@@ -905,7 +905,7 @@ module.exports = async function handler(req, res) {
   }
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=604800, stale-while-revalidate=2592000");
 
   if (mode === "univ-major") {
     return handleUnivMajorPage(req, res);
