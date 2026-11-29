@@ -223,6 +223,10 @@ function handleUnivPage(req, res) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta property="og:image" content="https://www.momkok.co.kr/icon-192.png">
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="${esc(canonical)}">
@@ -255,7 +259,6 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     <strong>${esc(u.name)}</strong>
   </div>
 
-  ${AI_TRUST_BANNER_HTML}
 
   <section class="card">
     <h1>🏛️ ${esc(u.name)} 수시 등급컷 · 정시 백분위 · 학과별 입결 빅데이터 총람</h1>
@@ -311,6 +314,7 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     </div>
   </section>
 
+  ${AI_TRUST_BANNER_HTML}
   ${CROSS_PLATFORM_FOOTER_HTML}
 </main>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -373,6 +377,10 @@ function handleUnivMajorPage(req, res) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta property="og:image" content="https://www.momkok.co.kr/icon-192.png">
 <meta name="description" content="${esc(desc)}">
 ${robotsMeta}
 <link rel="canonical" href="${esc(canonical)}">
@@ -404,7 +412,6 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     <strong>${esc(majorName)} 입결·세특 빅데이터</strong>
   </div>
 
-  ${AI_TRUST_BANNER_HTML}
 
   <section class="card">
     <h1>📘 ${esc(u.name)} [${esc(majorName)}] 수시 등급컷 · 정시 백분위 · 고교학점제 세특 빅데이터</h1>
@@ -417,7 +424,14 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
       <tr><th>고교학점제 필수·권장 과목</th><td style="color:#059669;">${esc(mInfo.subjects)}</td></tr>
       <tr><th>학종 생기부 세특 핵심 주제</th><td>${esc(mInfo.seteuk)}</td></tr>
       <tr><th>졸업 후 주요 진출 분야</th><td>${esc(mInfo.career)}</td></tr>
+      <tr><th>연간 등록금 / 설립유형</th><td>${esc(tier.tuition)} (${esc(u.fnd || "4년제")} · ${esc(u.sido || sido)})</td></tr>
     </table>
+    <div style="margin-top:14px;padding:14px 16px;background:#f8fafc;border-left:4px solid #2563eb;border-radius:10px;font-size:13.8px;color:#1e293b;line-height:1.7;">
+      <strong>📌 ${esc(u.name)} ${esc(majorName)} 합격 전략 핵심 요약:</strong>
+      ${esc(u.sido || sido)} 소재 ${esc(u.name)} ${esc(majorName)}(${esc(mInfo.cat)}) 지원 시 수시 기준 <strong>${esc(susiCut)}</strong>, 정시 기준 <strong>${esc(jungsiCut)}</strong> 구간을 목표선으로 잡아야 합니다.
+      특히 고교학점제에서는 <strong>${esc(mInfo.subjects)}</strong> 이수 여부가 서류 평가의 핵심 변별 요소이며, 생활기록부 세부능력 및 특기사항(세특)은 <strong>${esc(mInfo.seteuk)}</strong> 주제로 탐구 보고서를 연결할 때 ${esc(u.name)} 전공적합성 점수가 가장 높게 형성됩니다.
+      졸업 후에는 <strong>${esc(mInfo.career)}</strong> 분야로 진출하는 비중이 높습니다.
+    </div>
 
     <a class="cta" href="${SITE_ORIGIN}/?univ=${enc(u.name)}&major=${enc(majorName)}">
       🔬 AI 엔지니어 빅데이터 알고리즘으로 [${esc(u.name)} ${esc(majorName)}] 합격률 진단하기 ›
@@ -436,12 +450,13 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
   <section class="card">
     <h2>💼 [${esc(majorName)}] 졸업생 선호 대기업 · 공공기관 초봉 빅데이터</h2>
     <div class="grid">
-      ${allJobs.slice(0, 12).map((j) => `
+      ${(() => { const off = (majorName.charCodeAt(0) + u.name.charCodeAt(0)) % Math.max(1, allJobs.length - 12); return allJobs.slice(off, off + 12); })().map((j) => `
         <a class="glink" href="/job-info/${enc(j.category)}/${enc(j.name)}">💼 ${esc(j.name)} (${esc(j.startPay)})</a>
       `).join("")}
     </div>
   </section>
 
+  ${AI_TRUST_BANNER_HTML}
   ${CROSS_PLATFORM_FOOTER_HTML}
 </main>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -476,6 +491,10 @@ function handleHighschoolPage(req, res) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta property="og:image" content="https://www.momkok.co.kr/icon-192.png">
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="${esc(canonical)}">
@@ -506,7 +525,6 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     <strong>${esc(sido)} ${esc(school)} 대입·고교학점제 빅데이터</strong>
   </div>
 
-  ${AI_TRUST_BANNER_HTML}
 
   <section class="card">
     <h1>🏫 ${esc(school)} (${esc(sido)}) 내신 등급별 목표 대학 &amp; 고교학점제 진학 설계 빅데이터</h1>
@@ -552,6 +570,7 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     </div>
   </section>
 
+  ${AI_TRUST_BANNER_HTML}
   ${CROSS_PLATFORM_FOOTER_HTML}
 </main>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -583,6 +602,10 @@ function handleMajorPage(req, res) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta property="og:image" content="https://www.momkok.co.kr/icon-192.png">
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="${esc(canonical)}">
@@ -613,7 +636,6 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     <strong>${esc(mInfo.name)} 전국 대학 입결·세특 빅데이터</strong>
   </div>
 
-  ${AI_TRUST_BANNER_HTML}
 
   <section class="card">
     <h1>🎯 [${esc(mInfo.name)}] 전국 대학 등급컷 · 고교학점제 권장과목 · 세특 빅데이터</h1>
@@ -647,6 +669,7 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     </div>
   </section>
 
+  ${AI_TRUST_BANNER_HTML}
   ${CROSS_PLATFORM_FOOTER_HTML}
 </main>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -680,6 +703,10 @@ function handleJobPage(req, res) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta property="og:image" content="https://www.momkok.co.kr/icon-192.png">
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="${esc(canonical)}">
@@ -711,7 +738,6 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     <strong>${esc(j.name)}</strong>
   </div>
 
-  ${AI_TRUST_BANNER_HTML}
 
   <section class="card">
     <h1>💼 ${esc(j.name)} 대졸 신입 초봉 · 평균연봉 · 합격 스펙 빅데이터</h1>
@@ -736,6 +762,7 @@ p,li{line-height:1.7;color:#334155;font-size:14.5px;}
     </div>
   </section>
 
+  ${AI_TRUST_BANNER_HTML}
   ${CROSS_PLATFORM_FOOTER_HTML}
 </main>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -763,6 +790,10 @@ function handleCareerRegionPage(req, res) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(title)}</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta property="og:image" content="https://www.momkok.co.kr/icon-192.png">
 <meta name="description" content="${esc(desc)}">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="${esc(canonical)}">
@@ -780,7 +811,6 @@ p{line-height:1.7;color:#334155;font-size:14.5px;}
 </head>
 <body>
 <main class="wrap">
-  ${AI_TRUST_BANNER_HTML}
   <section class="card">
     <h1>🎓 ${esc(loc)} 고등학교 진학 · 대학교 전공별 입결 빅데이터</h1>
     <p>${esc(desc)}</p>
@@ -798,6 +828,7 @@ p{line-height:1.7;color:#334155;font-size:14.5px;}
       ${allUnivs.slice(0, 16).map((u) => `<a class="glink" href="/univ-info/${enc(u.sido)}/${enc(u.name)}">🏛️ ${esc(u.name)}</a>`).join("")}
     </div>
   </section>
+  ${AI_TRUST_BANNER_HTML}
   ${CROSS_PLATFORM_FOOTER_HTML}
 </main>
   <script defer src="/_vercel/insights/script.js"></script>
@@ -809,7 +840,7 @@ p{line-height:1.7;color:#334155;font-size:14.5px;}
 function handleDynamicSitemap(req, res) {
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=604800, stale-while-revalidate=2592000");
-  const lastmod = new Date().toISOString().split("T")[0];
+  const lastmod = "2026-11-29";
   const sub = String(req.query.sub || "index").trim();
   const allUnivs = loadUnivs();
   const allJobs = loadJobs();
@@ -898,8 +929,62 @@ function handleDynamicSitemap(req, res) {
   );
 }
 
+async function handleIndexNowSubmit(req, res) {
+  const allUnivs = loadUnivs();
+  const allJobs = loadJobs();
+  const urls = [
+    `${SITE_ORIGIN}/`,
+    `${SITE_ORIGIN}/momkok-landing`,
+    `${SITE_ORIGIN}/momkok-search`,
+    `${SITE_ORIGIN}/momkok-job-search`,
+  ];
+  for (const m of CORE_MAJORS) urls.push(`${SITE_ORIGIN}/major-info/${enc(m.name)}`);
+  for (const reg of HIGHSCHOOL_REGIONS) {
+    for (const s of reg.schools) urls.push(`${SITE_ORIGIN}/highschool-info/${enc(reg.sido)}/${enc(s)}`);
+  }
+  for (const u of allUnivs) {
+    urls.push(`${SITE_ORIGIN}/univ-info/${enc(u.sido)}/${enc(u.name)}`);
+    const depts = Array.isArray(u.depts) ? u.depts : [];
+    for (const d of depts) {
+      const dName = (d.name || "").split("/")[0].trim();
+      const mMatch = CORE_MAJORS.find((m) => m.name === dName || dName.includes(m.name) || m.name.includes(dName));
+      if (mMatch) urls.push(`${SITE_ORIGIN}/univ-major/${enc(u.sido)}/${enc(u.name)}/${enc(mMatch.name)}`);
+    }
+  }
+  for (const j of allJobs) urls.push(`${SITE_ORIGIN}/job-info/${enc(j.category)}/${enc(j.name)}`);
+  const uniqueUrls = Array.from(new Set(urls));
+  const payload = JSON.stringify({
+    host: "www.momkok.co.kr",
+    key: "9867fb6697cecf67940ff28242a2755d",
+    keyLocation: "https://www.momkok.co.kr/9867fb6697cecf67940ff28242a2755d.txt",
+    urlList: uniqueUrls,
+  });
+  const results = {};
+  for (const [label, ep] of [
+    ["naver", "https://searchadvisor.naver.com/indexnow"],
+    ["bing", "https://www.bing.com/indexnow"],
+    ["indexnow", "https://api.indexnow.org/indexnow"],
+  ]) {
+    try {
+      const r = await fetch(ep, {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: payload,
+      });
+      results[label] = r.status;
+    } catch (e) {
+      results[label] = String(e.message || e);
+    }
+  }
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  return res.status(200).send(JSON.stringify({ ok: true, submitted: uniqueUrls.length, results }));
+}
+
 module.exports = async function handler(req, res) {
   const mode = String((req.query && req.query.mode) || "univ").trim();
+  if (mode === "indexnow") {
+    return handleIndexNowSubmit(req, res);
+  }
   if (mode === "sitemap") {
     return handleDynamicSitemap(req, res);
   }

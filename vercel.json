@@ -2,6 +2,10 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/momkok-page?mode=sitemap&sub=index"
+    },
+    {
       "source": "/sitemaps/univ-real-majors.xml",
       "destination": "/api/momkok-page?mode=sitemap&sub=real-majors"
     },
