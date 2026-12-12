@@ -4741,11 +4741,19 @@
 
     }
 
-    // 알림번호로 이미 인증된 경우 즉시 리포트 열람
+    // 알림번호로 이미 인증된 경우 즉시 리포트/진단실 열람
 
     if (window.isMasterKeyActive || unlockedTier === tier || unlockedTier === 'master') {
 
-      showSpecificTierReport(tier);
+      if (typeof window.activateMomkokTier === 'function') {
+
+        window.activateMomkokTier(tier, true);
+
+      } else {
+
+        showSpecificTierReport(tier);
+
+      }
 
       return;
 
@@ -4867,9 +4875,11 @@
 
     closeAccessCodeModal();
 
-    // 👑 [대표님 단독 만능키: 5804] 모든 유료 등급(20장, 35장) 전면 프리패스 개방!
+    // 👑 [대표님 단독 만능키: 4150 / 5804] 모든 유료 등급(20장, 35장) 전면 프리패스 개방!
 
-    if (code === '5804') {
+    if (code === '4150' || code === '5804') {
+
+      unlockedTier = 'master';
 
       window.unlockedTier = 'master';
 
@@ -4877,7 +4887,7 @@
 
       if (typeof window.activateMomkokTier === 'function') {
 
-        window.activateMomkokTier('master', false);
+        window.activateMomkokTier('master', true);
 
       } else {
 
@@ -4885,7 +4895,7 @@
 
       }
 
-      alert('👑 [대표님 만능키(5804) 가동 완료!]\n\n49,000원 기본형(20장)과 99,000원 VIP 마스터팩(35장)이 모두 전면 개방되었습니다!\n이제 모든 리포트를 자유롭게 열람하실 수 있습니다.');
+      alert('👑 [대표님 만능키(' + code + ') 가동 완료!]\n\n49,000원 기본형(20장)과 99,000원 VIP 마스터팩(35장)이 모두 전면 개방되었습니다!\n이제 왼쪽 진단기에서 원하시는 학교·학년·성적을 직접 입력하여 20장/35장 리포트를 자유롭게 생성·열람하실 수 있습니다.');
 
       return;
 
@@ -5338,9 +5348,9 @@
 
       }
 
-      // 2회 열람 제한 카운트 (만능키 5804 제외)
+      // 2회 열람 제한 카운트 (만능키 4150 / 5804 제외)
 
-      if (code && code !== '5804') {
+      if (code && code !== '4150' && code !== '5804') {
 
         const usageKey = 'momkok_code_usage_' + code;
 
