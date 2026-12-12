@@ -832,6 +832,11 @@
       deptSel.style.display = 'none';
       deptSel.innerHTML = '<option value="__CUSTOM__" selected>직접 입력</option>';
       if (badgeEl) badgeEl.style.display = 'none';
+      const detailEl = document.getElementById('diagMajorDetail');
+      if (detailEl) {
+        detailEl.style.display = 'block';
+        detailEl.placeholder = '전공 학과명을 직접 입력하세요 (예: 국방경찰학과, 기계공학과, 간호학과)';
+      }
     }
   };
 
@@ -843,8 +848,9 @@
     if (!deptSel || !fieldEl || !detailEl) return;
 
     if (deptSel.value === '__CUSTOM__') {
+      detailEl.style.display = 'block';
       detailEl.value = '';
-      detailEl.placeholder = '예: 원하시는 정확한 학과명을 직접 입력하세요';
+      detailEl.placeholder = '원하시는 정확한 학과명을 직접 입력하세요 (예: 국방경찰학과, 기계공학과)';
       if (badgeEl) badgeEl.style.display = 'none';
       return;
     }
@@ -853,7 +859,7 @@
       const inferred = inferMajorFieldFromDept(item.name, item.cat);
       fieldEl.value = inferred;
       detailEl.value = item.name;
-      window.onMomkokMajorFieldChange();
+      detailEl.style.display = 'none';
       if (badgeEl) {
         badgeEl.style.display = 'block';
         badgeEl.innerHTML = `🏫 <strong>${deptSel.dataset.univName || ''}</strong> · <span style="color:#1d4ed8; font-weight:800;">${item.name}</span> (${item.cat})<br><span style="color:#475569;">입결 기준: 수시 ${item.susi} · 정시 ${item.jungsi} | ${item.target}</span>`;
@@ -1181,18 +1187,11 @@
         <!-- [대학 · 취업 · 진로 전용: 전공 + 학점 + 자격증 + 어학 + 희망목표기업] -->
         <div id="mkStep2CareerBox" style="display:none;">
           <div class="field-box">
-            <label id="mkCareerMajorLabel">4. 선택 대학교 개설 학과 선택 &amp; 세부 전공 (442개 대학 연동)</label>
+            <label id="mkCareerMajorLabel">4. 선택 대학교 개설 학과 선택 (442개 대학 연동)</label>
             <select id="diagUnivDeptSelect" class="select-ctrl" onchange="window.onMomkokUnivDeptChange()" style="margin-bottom:6px; border-color:#2563eb; background:#eff6ff;"></select>
             <div id="mkUnivDeptBadge" style="display:none; font-size:11.5px; line-height:1.45; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; margin-bottom:6px; color:#0f172a;"></div>
-            <select id="diagMajorField" class="select-ctrl" onchange="window.onMomkokMajorFieldChange()" style="margin-bottom:6px;">
-              <option value="공학·IT·컴퓨터·AI·반도체" selected>💻 공학 · IT · 컴퓨터 · 전기전자 · 기계 · 화공 · 반도체</option>
-              <option value="경영·경제·회계·금융·무역">📊 경영 · 경제 · 회계 · 금융 · 무역 · 물류(SCM)</option>
-              <option value="인문·어문·사회·행정·미디어">📚 인문 · 어문 · 사회과학 · 행정 · 법학 · 미디어</option>
-              <option value="간호·보건·의료·약학·바이오">🏥 간호 · 보건의료 · 물리치료 · 임상병리 · 바이오 · 생명</option>
-              <option value="사범·교육·심리·사회복지">🏫 사범 · 교육 · 유아교육 · 상담심리 · 사회복지</option>
-              <option value="디자인·예체능·관광·조리">🎨 디자인 · 예술 · 체육 · 호텔관광 · 콘텐츠</option>
-            </select>
-            <input type="text" id="diagMajorDetail" class="input-ctrl" value="" placeholder="세부 전공과목 직접 입력 (예: 국방경찰학과, 기계공학과, 간호학과 — 미입력 시 선택 계열 적용)">
+            <input type="hidden" id="diagMajorField" value="공학·IT·컴퓨터·AI·반도체">
+            <input type="text" id="diagMajorDetail" class="input-ctrl" value="" style="display:none;" placeholder="세부 전공과목 직접 입력 (예: 국방경찰학과, 기계공학과, 간호학과)">
           </div>
 
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
@@ -1397,8 +1396,12 @@
     const reaction = val('diagReaction', '분하고 억울해하며 자책하다가 슬럼프에 빠짐');
     const masterFocus = val('diagMasterFocus', '작년도 대교협 70%컷 기반 수시 6장(상향2·적정2·안정2) 원서 조합 & 생기부 세특 초안');
 
-    const majorField = val('diagMajorField', '공학·IT·컴퓨터·AI·반도체');
     const majorDetailRaw = (document.getElementById('diagMajorDetail') ? document.getElementById('diagMajorDetail').value : '').trim();
+    const majorFieldElVal = val('diagMajorField', '공학·IT·컴퓨터·AI·반도체');
+    const deptSelEl = document.getElementById('diagUnivDeptSelect');
+    const majorField = (deptSelEl && deptSelEl.value === '__CUSTOM__' && majorDetailRaw)
+      ? inferMajorFieldFromDept(majorDetailRaw, '')
+      : majorFieldElVal;
     const majorDetail = majorDetailRaw || majorField;
     const gpa = val('diagGpa', '3.5 ~ 3.9 (안정권 학점)');
     const langScore = val('diagLangScore', '토익 700~845 / 오픽 IM1~IM3 (기본 충족)');
