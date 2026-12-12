@@ -4524,6 +4524,14 @@
 
       </div>
 
+      <div style="margin-top:14px; padding-top:12px; border-top:1px dashed #cbd5e1; text-align:left;">
+        <div style="font-size:12px; font-weight:800; color:#1e3a8a; margin-bottom:6px;">🔑 이미 알림번호(또는 관리자 키)가 있으신가요?</div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="payModalAccessCodeInput" placeholder="알림번호 입력 (즉시 열림)" style="flex:1; height:38px; border:1.5px solid #93c5fd; border-radius:8px; padding:0 10px; font-size:13px; font-weight:700; text-align:center; letter-spacing:1.5px; color:#0f172a; background:#f8fafc; outline:none;" onkeydown="if(event.key==='Enter') submitPayModalAccessCode()">
+          <button type="button" onclick="submitPayModalAccessCode()" style="background:#0f172a; color:#ffffff; border:none; padding:0 16px; height:38px; border-radius:8px; font-size:13px; font-weight:800; cursor:pointer; white-space:nowrap;">즉시 열기 ➔</button>
+        </div>
+      </div>
+
     </div>
 
   </div>
@@ -4767,6 +4775,8 @@
 
   function openDepositModal(tier) {
 
+    window.__pendingDepositTier = (tier === 'basic' || tier === 'master') ? tier : 'master';
+
     const modal = document.getElementById('paymentModal');
 
     const title = document.getElementById('payModalTitle');
@@ -4776,6 +4786,10 @@
     const badge = document.getElementById('payModalBadge');
 
     const btn = document.getElementById('payConfirmBtn');
+
+    const codeInp = document.getElementById('payModalAccessCodeInput');
+
+    if (codeInp) codeInp.value = '';
 
     if (tier === 'basic') {
 
@@ -4861,9 +4875,31 @@
 
   }
 
+  function submitPayModalAccessCode() {
+
+    const inp = document.getElementById('payModalAccessCodeInput');
+
+    const code = inp ? inp.value.trim() : '';
+
+    if (!code) {
+
+      alert('알림번호를 입력해 주세요.');
+
+      if (inp) inp.focus();
+
+      return;
+
+    }
+
+    closePayModal();
+
+    processAccessCode(code, window.__pendingDepositTier || 'master');
+
+  }
+
   // [공통 알림번호 판별 및 열람 처리]
 
-  function processAccessCode(code) {
+  function processAccessCode(code, preferredTier) {
 
     if (!code) {
 
@@ -4879,6 +4915,8 @@
 
     if (code === '4150' || code === '5804') {
 
+      const targetTier = (preferredTier === 'basic' || preferredTier === 'master') ? preferredTier : 'master';
+
       unlockedTier = 'master';
 
       window.unlockedTier = 'master';
@@ -4887,11 +4925,11 @@
 
       if (typeof window.activateMomkokTier === 'function') {
 
-        window.activateMomkokTier('master', true);
+        window.activateMomkokTier(targetTier, true);
 
       } else {
 
-        showSpecificTierReport('master');
+        showSpecificTierReport(targetTier);
 
       }
 
