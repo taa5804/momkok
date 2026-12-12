@@ -2509,6 +2509,100 @@
     `;
   }
 
+  window.buildMomkokSampleReportHTML = function (tier) {
+    const basicData = {
+      grade: '고등학교 3학년 · N수',
+      mode: 'ADMISSION',
+      sido: '광주',
+      sigun: '북구',
+      school: '고려고등학교',
+      gender: '남성(남학생)',
+      birthYear: '2008',
+      birthMonth: '5',
+      birthDay: '15',
+      birthTime: '낮·오후 (11시~17시 · 활동 지구력형)',
+      blood: 'A형',
+      energy: '외향·활동 소통형',
+      dailyHours: '1~2시간 (보통수준)',
+      style: '계획표 루틴형',
+      schoolLevel: '일반 평준화 학교 · 시험 난이도 보통 (평균 수준 중·고교)',
+      rank: '2등급대 (2.0~2.9등급 / 중학교 A·B 혼합 · 상위 20%)',
+      goalUni: '서성한 · 중경외시 · 인서울 주요 상위권대',
+      favSubj: '수학',
+      hateSubj: '국어 비문학 독해',
+      testHabit: '아는 문제 계산·조건 실수로 날림',
+      mockGap: '학교 내신 등급과 모의고사 등급이 거의 일치함',
+      reaction: '분하고 억울해하며 자책하다가 슬럼프에 빠짐',
+      masterFocus: '작년도 대교협 70%컷 기반 수시 6장(상향2·적정2·안정2) 원서 조합 & 생기부 세특 초안',
+      majorField: '공학·IT·컴퓨터·AI·반도체',
+      majorDetail: '컴퓨터공학과',
+      gpa: '3.5 ~ 3.9 (안정권 학점)',
+      langScore: '토익 700~845 / 오픽 IM1~IM3 (기본 충족)',
+      certStr: '전공 기사/산업기사 자격증',
+      careerGoal: '삼성·현대·SK·LG 등 10대 대기업 · 금융권',
+      bottleneck: '직무 관련 인턴·실무 프로젝트 경험이 부족해 자소서 쓸 말이 없음',
+      avoidEnv: '실적 압박이 심한 대면 영업 및 잦은 회식·접대 문화',
+      salaryLoc: '수도권·전국 주요 거점 근무 가능 / 초봉 4,500만 원 이상 목표',
+      careerMasterFocus: '지원동기·직무역량·성장과정·입사후포부 4대 자소서 완성본 & 압박면접 방어 대본',
+      worry: '현재 내신과 모의고사 성적으로 수시(교과·학종)와 정시 중 무엇이 유리한지 모르겠음',
+      phone: '010-XXXX-XXXX'
+    };
+
+    const masterData = {
+      grade: '고등학교 3학년 · N수',
+      mode: 'ADMISSION',
+      sido: '광주',
+      sigun: '북구',
+      school: '금호고등학교',
+      gender: '남성(남학생)',
+      birthYear: '2008',
+      birthMonth: '5',
+      birthDay: '15',
+      birthTime: '낮·오후 (11시~17시 · 활동 지구력형)',
+      blood: 'O형',
+      energy: '외향·활동 소통형',
+      dailyHours: '1시간 미만 (기초부족)',
+      style: '벼락치기 단기몰입형',
+      schoolLevel: '일반 평준화 학교 · 시험 난이도 보통 (평균 수준 중·고교)',
+      rank: '4등급대 (4.0~4.9등급 / 중학교 C등급권 · 상위 60%)',
+      goalUni: '지역 국립대(순천·목포·공주 등) · 지방 주요 사립대(조선·영남 등)',
+      favSubj: '영어',
+      hateSubj: '수학 심화·서술형',
+      testHabit: '아는 문제 계산·조건 실수로 날림',
+      mockGap: '학교 내신보다 전국 모의고사 등급이 1~2등급 더 낮게 나옴 (수능 최저 위험)',
+      reaction: '성적표를 숨기거나 부모님 눈치를 보며 대화를 회피함',
+      masterFocus: '작년도 대교협 70%컷 기반 수시 6장(상향2·적정2·안정2) 원서 조합 & 생기부 세특 초안',
+      majorField: '공학·IT·컴퓨터·AI·반도체',
+      majorDetail: '컴퓨터공학과',
+      gpa: '3.5 ~ 3.9 (안정권 학점)',
+      langScore: '토익 700~845 / 오픽 IM1~IM3 (기본 충족)',
+      certStr: '전공 기사/산업기사 자격증',
+      careerGoal: '삼성·현대·SK·LG 등 10대 대기업 · 금융권',
+      bottleneck: '직무 관련 인턴·실무 프로젝트 경험이 부족해 자소서 쓸 말이 없음',
+      avoidEnv: '실적 압박이 심한 대면 영업 및 잦은 회식·접대 문화',
+      salaryLoc: '수도권·전국 주요 거점 근무 가능 / 초봉 4,500만 원 이상 목표',
+      careerMasterFocus: '지원동기·직무역량·성장과정·입사후포부 4대 자소서 완성본 & 압박면접 방어 대본',
+      worry: '목표 대학은 높은데 현재 성적이 부족해 실제 갈 수 있는 대학 수준이 궁금함',
+      phone: '010-XXXX-XXXX'
+    };
+
+    const sampleData = (tier === 'basic') ? basicData : masterData;
+    const tempAnal = getTemperamentDeepAnalysis(sampleData.blood, sampleData.energy, sampleData.style, sampleData.dailyHours, sampleData.birthYear, sampleData.birthMonth);
+    const schoolAnal = analyzeSchoolSpecificDifficulty(sampleData.sido, sampleData.sigun, sampleData.school, sampleData.schoolLevel);
+    const admEval = evaluateStudentAdmissionReality(sampleData.rank, sampleData.goalUni, schoolAnal, sampleData.dailyHours, sampleData.style);
+    const carEval = evaluateCareerReality(
+      sampleData.school, sampleData.majorField, sampleData.majorDetail, sampleData.gpa, sampleData.certStr, sampleData.langScore,
+      sampleData.careerGoal, sampleData.bottleneck, sampleData.energy, sampleData.blood, sampleData.style
+    );
+    const rawHtml = (tier === 'basic')
+      ? buildBasicReport20Pages(sampleData, tempAnal, schoolAnal, admEval, carEval)
+      : buildMasterReport35Pages(sampleData, tempAnal, schoolAnal, admEval, carEval);
+    const wrap = document.createElement('div');
+    wrap.innerHTML = rawHtml;
+    wrap.querySelectorAll('.pc-print-bottom-bar, button').forEach(el => el.remove());
+    return wrap.innerHTML;
+  };
+
   // --------------------------------------------------------------------------
   // 8. 진단 완료 실행기 · 티어 독립 전환기 · 2회권 슬롯 관리 · SMS 발송기
   // --------------------------------------------------------------------------
