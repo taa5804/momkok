@@ -86,20 +86,24 @@ async function sendParentApprovalSms(order) {
   return await sendSmsMessage(order.phone, msg, `[알라딘 맘콕] ${reportName} 열람 안내`);
 }
 
-// 010-5110-5770으로 대조/불일치 안내 문자 발송
+// 010-5110-5770으로 원터치 입금승인 요청 문자 발송
 async function sendAdminCheckSms(order) {
+  const approveUrl = `https://www.momkok.co.kr/api/bank-webhook?action=quick_approve&id=${encodeURIComponent(order.id)}`;
   const msg = [
-    `[알라딘 맘콕 자동승인 & 입금대조 알림]`,
-    `학부모 리포트가 자동 승인·발송되었습니다. KB 입금문자와 이름이 다른 경우에만 확인해 주세요.`,
+    `[알라딘 맘콕 입금 승인 요청]`,
+    `학부모님이 입금 신청 및 알림번호를 요청했습니다. 통장 입금 확인 후 아래 링크를 눌러주세요.`,
     ``,
     `• 입금자명: ${order.name}`,
     `• 입금금액: ${Number(order.amount).toLocaleString()}원`,
     `• 학부모 연락처: ${order.phone}`,
     `• 신청상품: ${order.tierLabel}`,
-    `• 발급코드: ${order.code}`
+    `• 예정 알림번호: ${order.code}`,
+    ``,
+    `▶ 1터치 입금승인(학부모 알림번호 발송):`,
+    approveUrl
   ].join("\n");
 
-  return await sendSmsMessage(MISMATCH_ALERT_PHONE, msg, `[맘콕] ${order.name} ${Number(order.amount).toLocaleString()}원 자동승인`);
+  return await sendSmsMessage(MISMATCH_ALERT_PHONE, msg, `[맘콕 승인요청] ${order.name} ${Number(order.amount).toLocaleString()}원`);
 }
 
 // 불일치 발생 시 010-5110-5770으로 알림 문자 발송
@@ -297,10 +301,10 @@ module.exports = async function handler(req, res) {
         code,
         school: school || "학교 미지정",
         grade: grade || "학년 미지정",
-        status: "approved",
+        status: "pending",
         usedCount: 0,
         createdAt: nowIso,
-        approvedAt: nowIso
+        approvedAt: null
       };
 
       ledger.orders.unshift(newOrder);
@@ -308,7 +312,7 @@ module.exports = async function handler(req, res) {
       ledger.codeUsages[code] = 0;
       ledger.logs.unshift({
         time: nowIso,
-        type: "AUTO_APPROVED_INSTANT",
+        type: "PENDING_ADMIN_APPROVAL",
         orderId: newOrder.id,
         name: newOrder.name,
         phone: newOrder.phone,
@@ -318,17 +322,16 @@ module.exports = async function handler(req, res) {
 
       await saveLedger(ledger);
 
-      // 1) 학부모 휴대폰으로 알림번호 + 직통 열람 링크 자동 발송
-      const parentSmsRes = await sendParentApprovalSms(newOrder);
-      // 2) 010-5110-5770으로 자동승인/입금대조 알림 발송 (불일치 여부만 확인 가능)
-      await sendAdminCheckSms(newOrder);
+      // 010-5110-5770으로 1터치 승인 요청 문자 발송 (학부모 알림번호는 승인 완료 시 발송)
+      const adminSmsRes = await sendAdminCheckSms(newOrder);
 
       return res.status(200).json({
         ok: true,
-        status: "approved",
+        status: "pending",
         order: newOrder,
-        smsSent: parentSmsRes.ok,
-        message: "즉시 자동 승인 및 학부모 알림번호 문자 발송이 완료되었습니다."
+        adminNotified: adminSmsRes.ok,
+        smsSent: false,
+        message: "담당자(010-5110-5770)에게 승인 요청 문자가 발송되었습니다. 입금 확인 후 1터치 승인 시 학부모님께 알림번호가 발송됩니다."
       });
     }
 
@@ -355,6 +358,19 @@ module.exports = async function handler(req, res) {
       const ledger = await loadLedger();
       ledger.codeUsages = ledger.codeUsages || {};
       const order = ledger.orders.find(o => String(o.code) === code);
+      if (order && order.status !== "approved") {
+        return res.status(200).json({
+          ok: false,
+          pending: true,
+          expired: false,
+          status: order.status,
+          tier: order.tier,
+          usedCount: 0,
+          remaining: 0,
+          maxUses: 2,
+          message: "⏳ 아직 입금 승인 대기 중입니다. 담당자(010-5110-5770)가 입금을 확인하고 승인하면 즉시 사용 가능합니다."
+        });
+      }
       const currentUsed = Math.max(
         Number(ledger.codeUsages[code] || 0),
         Number((order && order.usedCount) || 0)
@@ -457,17 +473,36 @@ module.exports = async function handler(req, res) {
         return res.status(404).send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>맘콕 승인 확인</title></head><body style="font-family:sans-serif;text-align:center;padding:40px 20px;"><h2>⚠️ 해당 신청 건(${id})을 찾을 수 없습니다.</h2></body></html>`);
       }
 
-      target.status = "approved";
-      target.approvedAt = new Date().toISOString();
-      await saveLedger(ledger);
-      await sendParentApprovalSms(target);
+      const wasAlreadyApproved = target.status === "approved";
+      let parentSmsRes = { ok: true, skippedDuplicate: true };
+      if (!wasAlreadyApproved) {
+        const nowIso = new Date().toISOString();
+        target.status = "approved";
+        target.approvedAt = nowIso;
+        ledger.logs = ledger.logs || [];
+        ledger.logs.unshift({
+          time: nowIso,
+          type: "ADMIN_QUICK_APPROVED",
+          orderId: target.id,
+          name: target.name,
+          phone: target.phone,
+          amount: target.amount,
+          code: target.code
+        });
+        await saveLedger(ledger);
+        parentSmsRes = await sendParentApprovalSms(target);
+      }
 
       if (req.method === "GET") {
         res.setHeader("Content-Type", "text/html; charset=utf-8");
-        return res.status(200).send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>알라딘 맘콕 승인 완료</title></head><body style="font-family:sans-serif;background:#f8fafc;padding:36px 18px;text-align:center;"><div style="max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:28px 22px;box-shadow:0 10px 25px rgba(0,0,0,0.08);border:2px solid #22c55e;"><div style="font-size:46px;margin-bottom:10px;">✅</div><h2 style="color:#15803d;margin:0 0 10px;">승인 및 문자발송 완료!</h2><p style="color:#334155;font-size:14px;line-height:1.6;"><strong>${target.name}</strong> 학부모님(${target.phone})께<br><strong>${target.tierLabel}</strong> 알림번호(<strong>${target.code}</strong>)와<br>리포트 직통 링크 문자가 발송되었습니다.</p></div></body></html>`);
+        const heading = wasAlreadyApproved ? "이미 승인 완료된 건입니다" : "승인 및 알림번호 문자 발송 완료!";
+        const smsNote = wasAlreadyApproved
+          ? `<br><span style="color:#64748b;font-size:12px;">(중복 방지를 위해 문자는 최초 승인 시 1회만 발송됩니다.)</span>`
+          : `<br>학부모님 화면에서도 리포트가 자동으로 열립니다.`;
+        return res.status(200).send(`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>알라딘 맘콕 승인 완료</title></head><body style="font-family:sans-serif;background:#f8fafc;padding:36px 18px;text-align:center;"><div style="max-width:420px;margin:0 auto;background:#fff;border-radius:16px;padding:28px 22px;box-shadow:0 10px 25px rgba(0,0,0,0.08);border:2px solid #22c55e;"><div style="font-size:46px;margin-bottom:10px;">✅</div><h2 style="color:#15803d;margin:0 0 10px;">${heading}</h2><p style="color:#334155;font-size:14px;line-height:1.6;"><strong>${target.name}</strong> 학부모님(${target.phone})께<br><strong>${target.tierLabel}</strong> 알림번호(<strong>${target.code}</strong>)와<br>리포트 직통 링크 문자가 발송되었습니다.${smsNote}</p></div></body></html>`);
       }
 
-      return res.status(200).json({ ok: true, status: "approved", order: target });
+      return res.status(200).json({ ok: true, status: "approved", alreadyApproved: wasAlreadyApproved, smsSent: parentSmsRes.ok, order: target });
     }
 
     // ---------------------------------------------------------
