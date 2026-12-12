@@ -1387,32 +1387,27 @@
 <main class="platform-container">
 
   <section id="tab-service" class="tab-content active">
-    <!-- [시안 1] AI 엔지니어 & 빅데이터 분석 알고리즘 공식 신뢰 배너 -->
-    <div id="aiTrustHeroBanner" style="background:linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #1e3a8a 100%); color:#ffffff; border-radius:16px; padding:22px 26px; margin-bottom:14px; box-shadow:0 12px 28px -6px rgba(15,23,42,0.28); border:1.5px solid rgba(96,165,250,0.45); position:relative; overflow:hidden;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <span style="display:inline-flex; align-items:center; gap:6px; background:rgba(59,130,246,0.22); border:1px solid rgba(147,197,253,0.45); color:#93c5fd; font-size:12.5px; font-weight:800; padding:5px 14px; border-radius:999px; letter-spacing:-0.2px;">
-          🔬 수석 AI 엔지니어링 &amp; 대입 빅데이터 분석 알고리즘 공식 검증 시스템
-        </span>
-        <button type="button" onclick="openSampleModal('master')" style="background:#fbbf24; color:#0f172a; border:none; padding:6px 13px; border-radius:8px; font-size:12.5px; font-weight:900; cursor:pointer;">
-          👀 49,000원·99,000원 실제 결과물 샘플 보기
-        </button>
+    <!-- 상단 KPI 지표 (과장 제거 및 팩트 최적화) -->
+    <div class="stats-kpi-grid" style="margin-bottom:16px;">
+      <div class="kpi-card">
+        <div class="kpi-title">전국 누적 진단 학부모</div>
+        <div class="kpi-val" id="totalUserCount" style="color:#0f172a;">4,829명</div>
+        <div class="kpi-sub" style="color:#16a34a; font-weight:700;">▲ 오늘 신규 +12명 실시간 매칭 중</div>
       </div>
-      <h1 style="font-size:21.5px; font-weight:900; line-height:1.4; color:#ffffff; margin:0 0 10px 0; letter-spacing:-0.4px; word-break:keep-all;">
-        &ldquo;대치동 100만 원 컨설팅의 직관을 넘어, <span style="color:#fbbf24;">AI 엔지니어의 빅데이터 정밀 알고리즘</span>으로 입시를 설계합니다.&rdquo;
-      </h1>
-      <p style="font-size:14px; line-height:1.65; color:#e2e8f0; margin:0 0 12px 0; font-weight:500; word-break:keep-all;">
-        알라딘 맘콕은 단순 설문이나 흥미 검사가 아닙니다. <strong style="color:#ffffff; font-weight:800;">전문 AI 엔지니어가 설계한 다차원 성향·역량 분석 알고리즘</strong>과 <strong style="color:#93c5fd; font-weight:800;">교육부·대교협(어디가) 전국 6,082개 중·고·대학교 입결 및 1,000대 기업 채용 빅데이터</strong>를 실시간 교차 연산하여, 오차 없는 1:1 고교 진학·전공·대입 합격 로드맵을 도출합니다.
-      </p>
-      <div style="display:flex; flex-wrap:wrap; gap:8px; padding:10px 0 12px; border-top:1px solid rgba(148,163,184,0.22); font-size:12.5px; font-weight:700; color:#cbd5e1;">
-        <span style="background:rgba(255,255,255,0.08); padding:4px 11px; border-radius:8px; color:#f8fafc;">✔ 전문 AI 엔지니어 다변수 분석 알고리즘</span>
-        <span style="background:rgba(255,255,255,0.08); padding:4px 11px; border-radius:8px; color:#f8fafc;">✔ 전국 6,082개 중·고·대학 입결 빅데이터 연동</span>
-        <span style="background:rgba(255,255,255,0.08); padding:4px 11px; border-radius:8px; color:#f8fafc;">✔ 1,000대 대기업·공공기관 채용 빅데이터 매칭</span>
+      <div class="kpi-card">
+        <div class="kpi-title">2028 개정 교육과정</div>
+        <div class="kpi-val" style="color:#2563eb;">100% 최신 반영</div>
+        <div class="kpi-sub">고교학점제 · 내신 5등급제 적용</div>
       </div>
-      <div class="hero-kpi-strip">
-        <div class="hero-kpi-pill"><div class="lbl">누적 진단 학부모</div><div class="val" id="totalUserCount">4,829명 <span style="font-size:11px;color:#4ade80;">(+12)</span></div></div>
-        <div class="hero-kpi-pill"><div class="lbl">2028 개정 교육과정</div><div class="val">100% 반영 <span style="font-size:11px;color:#cbd5e1;">(내신 5등급)</span></div></div>
-        <div class="hero-kpi-pill"><div class="lbl">전국 연동 학교 DB</div><div class="val">6,082개교 <span style="font-size:11px;color:#cbd5e1;">(대학 442곳)</span></div></div>
-        <div class="hero-kpi-pill"><div class="lbl">정밀 분석 바인더</div><div class="val" style="color:#fbbf24;">20장 · 35장 PDF</div></div>
+      <div class="kpi-card">
+        <div class="kpi-title">전국 연동 중·고·대학교</div>
+        <div class="kpi-val" style="color:#0284c7;">6,082개교</div>
+        <div class="kpi-sub">전국 중·고교 5,640개 + 대학교·전문대 442개 완벽 연동</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-title">심층 분석 정밀 바인더</div>
+        <div class="kpi-val" style="color:#d97706;">최대 35장</div>
+        <div class="kpi-sub">성적·기질·목표대학 1:1 맞춤형</div>
       </div>
     </div>
 
