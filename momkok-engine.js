@@ -1,8 +1,8 @@
 // ============================================================================
 // 맘콕(Momkok) 초정밀 AI 입시·진로·취업 진단 엔진 (전년도 대교협 70%컷 & 학교특성·농어촌·학군 완벽 보정판)
 // - 0원 맛보기: 5장 분량 (1~3장 장문 100% 공개 + 4~5장 핵심 하이라이트 블러 잠금 유료 유도)
-// - 49,000원 정밀 기본형: 20장 분량 (장문 심층진단 + 좋은말/쓴소리 + 작년도 데이터표 + 실전 코칭)
-// - 99,000원 VIP 마스터팩: 35장 분량 (20장 전체 + 수시6장/세특초안/자소서예시/면접대본/3년로드맵 완결판)
+// - 29,000원 정밀 기본형: 20장 분량 (장문 심층진단 + 좋은말/쓴소리 + 작년도 데이터표 + 실전 코칭)
+// - 49,000원 VIP 마스터팩: 35장 분량 (20장 전체 + 수시6장/세특초안/자소서예시/면접대본/3년로드맵 완결판)
 // ============================================================================
 (function () {
   if (window.__MOMKOK_ENGINE_V4_LOADED__) return;
@@ -747,8 +747,8 @@
       } else {
         const finishLabels = {
           free: '🎁 0원 맛보기(5장) 쓴소리·적성 진단 생성 ➔',
-          basic: '🔑 49,000원 정밀 기본형(20장) 즉시 생성 ➔',
-          master: '👑 99,000원 VIP 마스터팩(35장) 즉시 생성 ➔'
+          basic: '🔑 29,000원 정밀 기본형(20장) 즉시 생성 ➔',
+          master: '👑 49,000원 VIP 마스터팩(35장) 즉시 생성 ➔'
         };
         nextBtn.innerHTML = finishLabels[state.tier];
       }
@@ -1322,7 +1322,7 @@
         </div>
       </div>
 
-      <!-- ================= 3단계: [49,000원 기본형(20장) & 99,000원(35장)] 심화 습관·병목 진단 ================= -->
+      <!-- ================= 3단계: [29,000원 기본형(20장) & 49,000원(35장)] 심화 습관·병목 진단 ================= -->
       <div id="pStep3" style="display:none;">
         <span class="step-badge" style="background:#dcfce7; color:#15803d;">3단계 / 실전 감점 버릇 &amp; 직무 병목 정밀 진단 (20장·35장 전용)</span>
         <div class="step-q">결정적 순간에 발목을 잡는<br>시험 버릇과 병목 원인은 무엇입니까?</div>
@@ -1378,11 +1378,11 @@
         </div>
       </div>
 
-      <!-- ================= 4단계: [99,000원 VIP 마스터팩(35장)] 멘탈 · 세특/자소서 · 면접 타깃 ================= -->
+      <!-- ================= 4단계: [49,000원 VIP 마스터팩(35장)] 멘탈 · 세특/자소서 · 면접 타깃 ================= -->
       <div id="pStep4" style="display:none;">
         <span class="step-badge" style="background:#fef3c7; color:#92400e;">4단계 / VIP 35장 마스터팩 실전 대본(세특·자소서·면접) 맞춤 설정</span>
         <div class="step-q">실전 합격 대본(세특·자소서·면접)과<br>멘탈 처방전을 위한 마지막 질문입니다</div>
-        <div class="step-desc">99,000원 마스터팩(35장)에 수록될 1:1 실전 보고서 초안과 면접 모범 대본을 생성합니다.</div>
+        <div class="step-desc">49,000원 마스터팩(35장)에 수록될 1:1 실전 보고서 초안과 면접 모범 대본을 생성합니다.</div>
 
         <div id="mkStep4StudentBox">
           <div class="field-box">
@@ -1701,15 +1701,15 @@
           잠겨 있는 추천 대학·기업 실명 리스트와 과목별·직무별 비법을 전부 확인하시겠습니까?
         </div>
         <div style="font-size:13px; color:#78350f; margin-bottom:16px; line-height:1.6;">
-          • <strong>49,000원 정밀 기본형 (꽉 찬 20장 분량):</strong> 작년도 입결·채용 기준 상향/적정/안정 대학·기업 실명 + 과목별/직무별 상세 공략집 + 주간 루틴표 전수 공개<br>
-          • <strong>99,000원 VIP 마스터팩 (초정밀 35장 분량):</strong> 20장 전체 + 수시 6장 원서 조합 시뮬레이션 + 생기부 세특 초안 5편 / 자소서 4대 항목 완성본 + 면접 10문 10답 대본 수록
+          • <strong>29,000원 정밀 기본형 (꽉 찬 20장 분량):</strong> 작년도 입결·채용 기준 상향/적정/안정 대학·기업 실명 + 과목별/직무별 상세 공략집 + 주간 루틴표 전수 공개<br>
+          • <strong>49,000원 VIP 마스터팩 (초정밀 35장 분량):</strong> 20장 전체 + 수시 6장 원서 조합 시뮬레이션 + 생기부 세특 초안 5편 / 자소서 4대 항목 완성본 + 면접 10문 10답 대본 수록
         </div>
         <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
           <button type="button" style="background:#2563eb; color:#fff; border:none; padding:13px 22px; border-radius:10px; font-weight:900; font-size:14px; cursor:pointer; box-shadow:0 4px 12px rgba(37,99,235,0.25);" onclick="activateMomkokTier('basic', true);">
-            🔑 49,000원 정밀 기본형(20장) 진단실로 이동 (새로 진단) ➔
+            🔑 29,000원 정밀 기본형(20장) 진단실로 이동 (새로 진단) ➔
           </button>
           <button type="button" style="background:#b45309; color:#fff; border:none; padding:13px 22px; border-radius:10px; font-weight:900; font-size:14px; cursor:pointer; box-shadow:0 4px 12px rgba(180,83,9,0.3);" onclick="activateMomkokTier('master', true);">
-            👑 99,000원 VIP 마스터팩(35장) 진단실로 이동 (새로 진단) ➔
+            👑 49,000원 VIP 마스터팩(35장) 진단실로 이동 (새로 진단) ➔
           </button>
         </div>
       </div>
@@ -1717,7 +1717,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // [B] 49,000원 정밀 기본형(20장 분량) & 99,000원 VIP 마스터팩(35장 분량) 페이지 데이터 빌더
+  // [B] 29,000원 정밀 기본형(20장 분량) & 49,000원 VIP 마스터팩(35장 분량) 페이지 데이터 빌더
   // --------------------------------------------------------------------------
   function generate20CorePagesData(d, tempAnal, schoolAnal, admEval, carEval) {
     const isCareer = (d.mode === 'CAREER');
@@ -2308,7 +2308,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // [C] 99,000원 VIP 마스터팩 전용 21장~35장 (초정밀 실전 대본: 수시6장/세특초안/자소서예시/면접10문10답/3년로드맵)
+  // [C] 49,000원 VIP 마스터팩 전용 21장~35장 (초정밀 실전 대본: 수시6장/세특초안/자소서예시/면접10문10답/3년로드맵)
   // --------------------------------------------------------------------------
   function generate15MasterExtraPages(d, tempAnal, schoolAnal, admEval, carEval) {
     const isCareer = (d.mode === 'CAREER');
@@ -2700,7 +2700,7 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:2px solid #2563eb; padding-bottom:12px; flex-wrap:wrap; gap:8px;">
         <div>
           <span style="font-size:12px; font-weight:900; background:#dbeafe; color:#1e40af; padding:4px 10px; border-radius:6px;">
-            🔑 [49,000원 정밀 기본형] 전권 20장 풀 바인더 (좋은말·쓴소리·작년도 데이터 수록)
+            🔑 [29,000원 정밀 기본형] 전권 20장 풀 바인더 (좋은말·쓴소리·작년도 데이터 수록)
           </span>
           <h3 style="font-size:20px; font-weight:900; color:#0f172a; margin-top:6px;">${headerTitle}</h3>
           <div style="font-size:12px; color:#475569; margin-top:3px;">
@@ -2708,7 +2708,7 @@
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" onclick="sendMomkokReportSms('49,000원 정밀 기본형 20장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;">
+          <button type="button" onclick="sendMomkokReportSms('29,000원 정밀 기본형 20장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;">
             📲 휴대전화(${d.phone})로 20장 요약본 발송
           </button>
           <button type="button" style="background:#b45309; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:900; font-size:12.5px; cursor:pointer;" onclick="activateMomkokTier('master', true);">
@@ -2720,7 +2720,7 @@
       <!-- PC/모바일 하단 대형 인쇄 & PDF 보관함 바 -->
       <div class="pc-print-bottom-bar" style="background:#eff6ff; border:2px solid #2563eb; border-radius:14px; padding:22px; text-align:center; margin-top:30px; margin-bottom:30px; box-shadow:0 8px 24px rgba(37,99,235,0.12);">
         <div style="font-size:17px; font-weight:900; color:#1e40af; margin-bottom:5px;">
-          🖨️ [49,000원 기본형] 전권 20장 정밀 바인더 A4 용지 인쇄 및 PDF 영구 소장
+          🖨️ [29,000원 기본형] 전권 20장 정밀 바인더 A4 용지 인쇄 및 PDF 영구 소장
         </div>
         <div style="font-size:13px; color:#3b82f6; margin-bottom:16px;">
           자녀 책상 비치 및 입시 상담 지참을 위해 20장 전체를 A4 용지로 출력하거나 스마트폰/PC에 영구 소장하세요.
@@ -2729,7 +2729,7 @@
           <button type="button" onclick="saveReportToPdf('basic')" style="background:#2563eb; color:#ffffff; border:none; padding:12px 28px; border-radius:10px; font-size:15px; font-weight:900; cursor:pointer; box-shadow:0 4px 14px rgba(37,99,235,0.35);">
             🖨️ 20장 전체 A4 인쇄 / PDF 저장하기
           </button>
-          <button type="button" onclick="sendMomkokReportSms('49,000원 정밀 기본형 20장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:12px 24px; border-radius:10px; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(5,150,105,0.3);">
+          <button type="button" onclick="sendMomkokReportSms('29,000원 정밀 기본형 20장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:12px 24px; border-radius:10px; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(5,150,105,0.3);">
             📲 휴대전화(${d.phone})로 20장 요약본 발송
           </button>
         </div>
@@ -2759,14 +2759,14 @@
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; border-bottom:2px solid #b45309; padding-bottom:12px; flex-wrap:wrap; gap:8px;">
         <div>
           <span style="font-size:12px; font-weight:900; background:#fef3c7; color:#92400e; padding:4px 10px; border-radius:6px;">
-            👑 [99,000원 VIP 마스터팩] 전권 35장 강남 1:1 컨설팅 완결판 (수시6장·세특초안·자소서·면접대본 풀세트)
+            👑 [49,000원 VIP 마스터팩] 전권 35장 강남 1:1 컨설팅 완결판 (수시6장·세특초안·자소서·면접대본 풀세트)
           </span>
           <h3 style="font-size:20px; font-weight:900; color:#0f172a; margin-top:6px;">${headerTitle}</h3>
           <div style="font-size:12px; color:#475569; margin-top:3px;">
             생년월일: ${d.calendarType || '양력'} ${d.birthYear}.${d.birthMonth}.${d.birthDay} (${d.birthTime}) · 혈액형: <strong>${d.blood}</strong> · 성향: <strong>${d.energy}</strong> · 집중시간: <strong>${d.dailyHours}</strong>
           </div>
         </div>
-        <button type="button" onclick="sendMomkokReportSms('99,000원 VIP 마스터팩 35장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:800; font-size:12.5px; cursor:pointer;">
+        <button type="button" onclick="sendMomkokReportSms('49,000원 VIP 마스터팩 35장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:800; font-size:12.5px; cursor:pointer;">
           📲 휴대전화(${d.phone})로 35장 마스터 요약본 발송
         </button>
       </div>
@@ -2774,7 +2774,7 @@
       <!-- PC/모바일 하단 대형 인쇄 & PDF 보관함 바 -->
       <div class="pc-print-bottom-bar" style="background:#fffbeb; border:2px solid #d97706; border-radius:14px; padding:22px; text-align:center; margin-top:30px; margin-bottom:30px; box-shadow:0 8px 24px rgba(217,119,6,0.12);">
         <div style="font-size:17px; font-weight:900; color:#92400e; margin-bottom:5px;">
-          🖨️ [99,000원 VIP 마스터팩] 전권 35장 완결 바이블 A4 용지 인쇄 및 PDF 영구 소장
+          🖨️ [49,000원 VIP 마스터팩] 전권 35장 완결 바이블 A4 용지 인쇄 및 PDF 영구 소장
         </div>
         <div style="font-size:13px; color:#b45309; margin-bottom:16px;">
           자녀 책상 비치 및 입시 상담 지참을 위해 35장 전체를 A4 용지로 출력하거나 스마트폰/PC에 영구 소장하세요.
@@ -2783,7 +2783,7 @@
           <button type="button" onclick="saveReportToPdf('master')" style="background:#d97706; color:#ffffff; border:none; padding:12px 28px; border-radius:10px; font-size:15px; font-weight:900; cursor:pointer; box-shadow:0 4px 14px rgba(217,119,6,0.35);">
             🖨️ 35장 전체 A4 인쇄 / PDF 저장하기
           </button>
-          <button type="button" onclick="sendMomkokReportSms('99,000원 VIP 마스터팩 35장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:12px 24px; border-radius:10px; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(5,150,105,0.3);">
+          <button type="button" onclick="sendMomkokReportSms('49,000원 VIP 마스터팩 35장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:12px 24px; border-radius:10px; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 4px 14px rgba(5,150,105,0.3);">
             📲 휴대전화(${d.phone})로 35장 마스터 요약본 발송
           </button>
         </div>
@@ -2995,21 +2995,21 @@
         steps: '총 2단계 새로 입력 (1단계 대상/학교/기질 ➔ 2단계 성적/스펙/목표)'
       },
       basic: {
-        badge: '🔑 49,000원 정밀 기본형 독립 진단실 (백지 초기화 완료 · 20장)',
+        badge: '🔑 29,000원 정밀 기본형 독립 진단실 (백지 초기화 완료 · 20장)',
         color: '#1d4ed8',
         bg: '#eff6ff',
         border: '#93c5fd',
-        title: '49,000원 정밀 기본형 20장 맞춤 바인더 리포트',
-        desc: '맛보기와 연동되지 않는 완전 독립 진단실입니다. 왼쪽 진단기 맨 위쪽 <strong>[1단계: 중·고·대학/취업 대상 & 학교·기질 선택] ➔ [2단계: 학교난이도·성적·목표] ➔ [3단계: 실전 감점버릇·병목구간]</strong>을 순서대로 새로 입력하신 뒤 <strong>[🔑 49,000원 정밀 기본형(20장) 즉시 생성 ➔]</strong> 버튼을 눌러주세요.',
+        title: '29,000원 정밀 기본형 20장 맞춤 바인더 리포트',
+        desc: '맛보기와 연동되지 않는 완전 독립 진단실입니다. 왼쪽 진단기 맨 위쪽 <strong>[1단계: 중·고·대학/취업 대상 & 학교·기질 선택] ➔ [2단계: 학교난이도·성적·목표] ➔ [3단계: 실전 감점버릇·병목구간]</strong>을 순서대로 새로 입력하신 뒤 <strong>[🔑 29,000원 정밀 기본형(20장) 즉시 생성 ➔]</strong> 버튼을 눌러주세요.',
         steps: '총 3단계 새로 입력 (전권 20장 출력)'
       },
       master: {
-        badge: '👑 99,000원 VIP 마스터팩 독립 진단실 (백지 초기화 완료 · 35장)',
+        badge: '👑 49,000원 VIP 마스터팩 독립 진단실 (백지 초기화 완료 · 35장)',
         color: '#b45309',
         bg: '#fffbeb',
         border: '#fcd34d',
-        title: '99,000원 VIP 마스터팩 풀 35장 심층 컨설팅 바인더',
-        desc: '맛보기나 기본형에서 끌어오지 않는 완전 독립 VIP 진단실입니다. 왼쪽 진단기 맨 위쪽 <strong>[1단계: 중·고·대학/취업 대상 & 학교·기질 선택] ➔ [2단계: 학교난이도·성적·목표] ➔ [3단계: 감점버릇·병목] ➔ [4단계: 시험멘탈·수시6장/세특/자소서·면접 타깃]</strong>까지 새로 입력하신 뒤 <strong>[👑 99,000원 VIP 마스터팩(35장) 즉시 생성 ➔]</strong> 버튼을 눌러주세요.',
+        title: '49,000원 VIP 마스터팩 풀 35장 심층 컨설팅 바인더',
+        desc: '맛보기나 기본형에서 끌어오지 않는 완전 독립 VIP 진단실입니다. 왼쪽 진단기 맨 위쪽 <strong>[1단계: 중·고·대학/취업 대상 & 학교·기질 선택] ➔ [2단계: 학교난이도·성적·목표] ➔ [3단계: 감점버릇·병목] ➔ [4단계: 시험멘탈·수시6장/세특/자소서·면접 타깃]</strong>까지 새로 입력하신 뒤 <strong>[👑 49,000원 VIP 마스터팩(35장) 즉시 생성 ➔]</strong> 버튼을 눌러주세요.',
         steps: '총 4단계 새로 입력 (전권 35장 실전 대본 출력)'
       }
     }[tier] || {};
@@ -3020,7 +3020,7 @@
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
               <span style="background:#dbeafe; color:#1e40af; font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px;">기본형 실전 바인더 · 전 20장</span>
-              <strong style="font-size:16px; font-weight:900; color:#1d4ed8;">49,000원</strong>
+              <div style="text-align:right;"><strong style="font-size:16px; font-weight:900; color:#1d4ed8;">29,000원</strong><div style="font-size:10.5px; color:#2563eb; font-weight:800;">1명당 14,500원 · 2회</div></div>
             </div>
             <div style="font-size:14.5px; font-weight:900; color:#0f172a; margin-bottom:6px;">진로 적성 · 목표대학 · 고교학점제 20장</div>
             <ul style="margin:0; padding-left:16px; font-size:12.5px; color:#334155; line-height:1.65;">
@@ -3031,30 +3031,30 @@
           </div>
           <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
             <button type="button" onclick="if(window.openSampleModal)openSampleModal('basic')" style="flex:1; min-width:130px; padding:10px 10px; border-radius:9px; border:1.5px solid #1d4ed8; background:#fff; color:#1e40af; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">📄 20장 전체 샘플</button>
-            <button type="button" onclick="if(window.onTierTabClick)onTierTabClick('basic')" style="flex:1; min-width:110px; padding:10px 10px; border-radius:9px; border:none; background:#2563eb; color:#fff; font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap;">🔑 49,000원 신청</button>
+            <button type="button" onclick="if(window.onTierTabClick)onTierTabClick('basic')" style="flex:1; min-width:110px; padding:10px 10px; border-radius:9px; border:none; background:#2563eb; color:#fff; font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap;">🔑 29,000원 신청</button>
           </div>
         </div>
         <div style="border:1.5px solid #f59e0b; background:linear-gradient(180deg, #fffbeb 0%, #ffffff 55%); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between;">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
               <span style="background:#fef3c7; color:#b45309; font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px;">★ VIP 마스터팩 · 전 35장</span>
-              <strong style="font-size:16px; font-weight:900; color:#b45309;">99,000원</strong>
+              <div style="text-align:right;"><strong style="font-size:16px; font-weight:900; color:#b45309;">49,000원</strong><div style="font-size:10.5px; color:#b45309; font-weight:800;">1명당 24,500원 · 2회</div></div>
             </div>
             <div style="font-size:14.5px; font-weight:900; color:#0f172a; margin-bottom:6px;">20장 전권 + 수시6장·세특·자소서 15장 추가</div>
             <ul style="margin:0; padding-left:16px; font-size:12.5px; color:#334155; line-height:1.65;">
-              <li>49,000원 기본형 제1장~20장 전권 통합</li>
+              <li>29,000원 기본형 제1장~20장 전권 통합</li>
               <li>수시 6장 원서 조합·A+ 세특 탐구 초안</li>
               <li>학원비 다이어트·면접/자소서·3개년 로드맵</li>
             </ul>
           </div>
           <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
             <button type="button" onclick="if(window.openSampleModal)openSampleModal('master')" style="flex:1; min-width:130px; padding:10px 10px; border-radius:9px; border:1.5px solid #b45309; background:#fff; color:#b45309; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">👑 35장 전체 샘플</button>
-            <button type="button" onclick="if(window.onTierTabClick)onTierTabClick('master')" style="flex:1; min-width:110px; padding:10px 10px; border-radius:9px; border:none; background:#d97706; color:#fff; font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap;">👑 99,000원 신청</button>
+            <button type="button" onclick="if(window.onTierTabClick)onTierTabClick('master')" style="flex:1; min-width:110px; padding:10px 10px; border-radius:9px; border:none; background:#d97706; color:#fff; font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap;">👑 49,000원 신청</button>
           </div>
         </div>
       </div>
       <div style="margin-top:14px; padding:12px 16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:12.5px; color:#334155;">
-        <span>👨‍👩‍👧‍👦 <strong>다자녀 안심 혜택:</strong> 결제 1회로 첫째+둘째 자녀까지 총 2회 맞춤 PDF 영구 소장</span>
+        <span>👨‍👩‍👧‍👦 <strong>다자녀·재진단 안심 혜택:</strong> 결제 1회로 첫째+둘째 자녀(외동은 현재+다음 학기 2회) 총 2회 맞춤 PDF 영구 소장</span>
         <span style="color:#1e40af; font-weight:800;">※ 입금 확인 즉시 휴대폰 알림번호(4자리) 문자 발송</span>
       </div>
       <div style="margin-top:14px; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#ffffff;">
@@ -3066,8 +3066,8 @@
             <tr style="background:#f8fafc; color:#475569; border-bottom:1px solid #e2e8f0;">
               <th style="padding:9px 12px; font-weight:800;">핵심 분석 항목</th>
               <th style="padding:9px 10px; text-align:center; font-weight:800;">0원 맛보기 (5장)</th>
-              <th style="padding:9px 10px; text-align:center; font-weight:800; color:#1d4ed8;">49,000원 (20장)</th>
-              <th style="padding:9px 10px; text-align:center; font-weight:800; color:#b45309;">99,000원 (35장)</th>
+              <th style="padding:9px 10px; text-align:center; font-weight:800; color:#1d4ed8;">29,000원 (20장)</th>
+              <th style="padding:9px 10px; text-align:center; font-weight:800; color:#b45309;">49,000원 (35장)</th>
             </tr>
           </thead>
           <tbody>
@@ -3109,7 +3109,7 @@
     const isUnlocked = Boolean(window.isMasterKeyActive || (typeof window.isTierUnlocked === 'function' && window.isTierUnlocked(tier)));
     const unlockedNotice = (tier !== 'free' && isUnlocked) ? `
       <div style="margin-top:16px; padding:18px; background:linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%); border:2px solid #16a34a; border-radius:14px; text-align:center;">
-        <div style="font-size:15px; font-weight:900; color:#15803d; margin-bottom:6px;">✅ 인증 완료! [${tier === 'master' ? '99,000원 마스터팩(35장)' : '49,000원 기본형(20장)'}] 입력 대기 중</div>
+        <div style="font-size:15px; font-weight:900; color:#15803d; margin-bottom:6px;">✅ 인증 완료! [${tier === 'master' ? '49,000원 마스터팩(35장)' : '29,000원 기본형(20장)'}] 입력 대기 중</div>
         <div style="font-size:13px; color:#1e293b; line-height:1.65; margin-bottom:14px;">
           결제 창은 모두 해제되었습니다. <strong>왼쪽 진단기(1단계~${tier === 'master' ? '4단계' : '3단계'})</strong>에서 학생의 학년·학교·생년월일·성적을 차례대로 선택하신 뒤 <strong>[즉시 생성]</strong> 버튼을 눌러주세요.
         </div>
@@ -3253,11 +3253,11 @@
     }
     if (btnBasic) {
       btnBasic.classList.toggle('active', tier === 'basic');
-      btnBasic.innerHTML = '🔑 49,000원 기본형 (20장)';
+      btnBasic.innerHTML = '🔑 29,000원 기본형 (20장)';
     }
     if (btnMaster) {
       btnMaster.classList.toggle('active', tier === 'master');
-      btnMaster.innerHTML = '👑 99,000원 마스터팩 (35장)';
+      btnMaster.innerHTML = '👑 49,000원 마스터팩 (35장)';
     }
 
     document.querySelectorAll('.top-tier-nav .tier-nav-item').forEach(a => {
@@ -3286,19 +3286,19 @@
           topBanner.style.background = 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)';
           topBanner.innerHTML = `
             <div>
-              <div style="font-weight:900; font-size:15px;">🔑 49,000원 기본형 독립 진단실 (20장)</div>
+              <div style="font-weight:900; font-size:15px;">🔑 29,000원 기본형 독립 진단실 (20장)</div>
               <div style="font-size:11px; opacity:0.92; margin-top:2px;">1~3단계 처음부터 새로 입력 ➔ 20장 생성</div>
             </div>
-            <div style="font-size:11px; font-weight:800; background:#fbbf24; color:#1e293b; padding:3px 9px; border-radius:12px;">4.9만 3단계</div>
+            <div style="font-size:11px; font-weight:800; background:#fbbf24; color:#1e293b; padding:3px 9px; border-radius:12px;">2.9만 3단계</div>
           `;
         } else {
           topBanner.style.background = 'linear-gradient(135deg, #d97706 0%, #b45309 100%)';
           topBanner.innerHTML = `
             <div>
-              <div style="font-weight:900; font-size:15px;">👑 99,000원 마스터팩 독립 진단실 (35장)</div>
+              <div style="font-weight:900; font-size:15px;">👑 49,000원 마스터팩 독립 진단실 (35장)</div>
               <div style="font-size:11px; opacity:0.92; margin-top:2px;">1~4단계 처음부터 새로 입력 ➔ 35장 생성</div>
             </div>
-            <div style="font-size:11px; font-weight:800; background:#fef08a; color:#78350f; padding:3px 9px; border-radius:12px;">9.9만 4단계</div>
+            <div style="font-size:11px; font-weight:800; background:#fef08a; color:#78350f; padding:3px 9px; border-radius:12px;">4.9만 4단계</div>
           `;
         }
       }
