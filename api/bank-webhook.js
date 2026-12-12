@@ -140,11 +140,12 @@ async function loadLedger() {
         rowExists: true,
         orders: Array.isArray(parsed.orders) ? parsed.orders : [],
         unmatched: Array.isArray(parsed.unmatched) ? parsed.unmatched : [],
-        logs: Array.isArray(parsed.logs) ? parsed.logs : []
+        logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+        codeUsages: (parsed.codeUsages && typeof parsed.codeUsages === "object" && !Array.isArray(parsed.codeUsages)) ? parsed.codeUsages : {}
       };
     } catch (e) {}
   }
-  return { rowExists: Array.isArray(rows) && rows.length > 0, orders: [], unmatched: [], logs: [] };
+  return { rowExists: Array.isArray(rows) && rows.length > 0, orders: [], unmatched: [], logs: [], codeUsages: {} };
 }
 
 // Supabase 장부 저장
@@ -152,7 +153,8 @@ async function saveLedger(ledger) {
   const payload = {
     orders: (ledger.orders || []).slice(0, 300),
     unmatched: (ledger.unmatched || []).slice(0, 100),
-    logs: (ledger.logs || []).slice(0, 150)
+    logs: (ledger.logs || []).slice(0, 150),
+    codeUsages: ledger.codeUsages || {}
   };
   const headers = {
     apikey: SUPABASE_KEY,
@@ -295,11 +297,14 @@ module.exports = async function handler(req, res) {
         school: school || "학교 미지정",
         grade: grade || "학년 미지정",
         status: "approved",
+        usedCount: 0,
         createdAt: nowIso,
         approvedAt: nowIso
       };
 
       ledger.orders.unshift(newOrder);
+      ledger.codeUsages = ledger.codeUsages || {};
+      ledger.codeUsages[code] = 0;
       ledger.logs.unshift({
         time: nowIso,
         type: "AUTO_APPROVED_INSTANT",
@@ -323,6 +328,86 @@ module.exports = async function handler(req, res) {
         order: newOrder,
         smsSent: parentSmsRes.ok,
         message: "즉시 자동 승인 및 학부모 알림번호 문자 발송이 완료되었습니다."
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 2-1. 알림번호 2회 사용 제한 검증 및 차감 (action = 'consume_code' | 'check_code')
+    // ---------------------------------------------------------
+    if (action === "consume_code" || action === "check_code") {
+      const code = String(body.code || query.code || "").trim();
+      if (!code) {
+        return res.status(400).json({ ok: false, expired: true, message: "알림번호를 입력해 주세요." });
+      }
+      if (code === "4150" || code === "5804") {
+        return res.status(200).json({
+          ok: true,
+          master: true,
+          expired: false,
+          tier: "master",
+          usedCount: 0,
+          remaining: 999,
+          maxUses: 999
+        });
+      }
+
+      const ledger = await loadLedger();
+      ledger.codeUsages = ledger.codeUsages || {};
+      const order = ledger.orders.find(o => String(o.code) === code);
+      const currentUsed = Math.max(
+        Number(ledger.codeUsages[code] || 0),
+        Number((order && order.usedCount) || 0)
+      );
+
+      const resolvedTier = (order && order.tier)
+        ? order.tier
+        : ((code.startsWith("99") || code.toLowerCase().includes("master") || code.toLowerCase().includes("vip")) ? "master" : "basic");
+
+      if (currentUsed >= 2) {
+        return res.status(200).json({
+          ok: false,
+          expired: true,
+          tier: resolvedTier,
+          usedCount: currentUsed,
+          remaining: 0,
+          maxUses: 2,
+          message: "⛔ [알림번호 열람 횟수 만료 (총 2회 소진)] 해당 알림번호는 자녀 2명(총 2회) 이용이 모두 완료되어 더 이상 열 수 없습니다."
+        });
+      }
+
+      if (action === "check_code") {
+        return res.status(200).json({
+          ok: true,
+          expired: false,
+          tier: resolvedTier,
+          usedCount: currentUsed,
+          remaining: Math.max(0, 2 - currentUsed),
+          maxUses: 2
+        });
+      }
+
+      const nextUsed = currentUsed + 1;
+      ledger.codeUsages[code] = nextUsed;
+      if (order) {
+        order.usedCount = nextUsed;
+        order.lastUsedAt = new Date().toISOString();
+      }
+      ledger.logs.unshift({
+        time: new Date().toISOString(),
+        type: "CODE_CONSUMED",
+        code,
+        usedCount: nextUsed,
+        tier: resolvedTier
+      });
+      await saveLedger(ledger);
+
+      return res.status(200).json({
+        ok: true,
+        expired: false,
+        tier: resolvedTier,
+        usedCount: nextUsed,
+        remaining: Math.max(0, 2 - nextUsed),
+        maxUses: 2
       });
     }
 
