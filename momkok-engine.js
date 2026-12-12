@@ -546,6 +546,7 @@
     step: 1,
     quotaTotal: 2,
     quotaUsed: 0,
+    activeCode: '',
     savedReports: []
   };
 
@@ -2657,7 +2658,7 @@
     }
     banner.style.display = 'block';
     const rem = Math.max(0, state.quotaTotal - state.quotaUsed);
-    badge.textContent = `잔여 ${rem} / ${state.quotaTotal}회`;
+    badge.textContent = window.isMasterKeyActive ? '👑 무제한 (대표님 만능키)' : `잔여 ${rem} / ${state.quotaTotal}회`;
 
     if (state.savedReports.length > 0) {
       slotsBar.style.display = 'flex';
@@ -2665,9 +2666,9 @@
         <button type="button" onclick="loadSavedMomkokSlot(${idx})" style="background:#ffffff; border:1px solid #2563eb; color:#1d4ed8; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">
           📂 ${idx + 1}회차 결과 보기 (${item.label})
         </button>
-      `).join('') + (state.quotaUsed < state.quotaTotal ? `
+      `).join('') + ((window.isMasterKeyActive || state.quotaUsed < state.quotaTotal) ? `
         <button type="button" onclick="startSecondMomkokDiagnosis()" style="background:#2563eb; border:none; color:#ffffff; padding:4px 9px; border-radius:6px; font-size:11px; font-weight:800; cursor:pointer;">
-          ➕ 2회차 새로 진단하기 (1단계로 초기화)
+          ➕ ${state.savedReports.length + 1}회차 새로 진단하기 (1단계로 초기화)
         </button>
       ` : '');
     } else {
@@ -2823,7 +2824,37 @@
     }
   }
 
+  window.setMomkokSessionQuota = function (total, used, code) {
+    state.quotaTotal = Math.max(1, Number(total) || 2);
+    state.quotaUsed = Math.max(0, Number(used) || 0);
+    state.activeCode = String(code || '').trim();
+    state.savedReports = [];
+    updateQuotaBannerUI();
+  };
+
+  window.renderMomkokDirectReport = function (tier) {
+    const targetTier = (tier === 'basic') ? 'basic' : 'master';
+    state.tier = targetTier;
+    const d = collectUserData();
+    renderAllTierViews(d);
+    const freeEl = document.getElementById('tierViewFree');
+    const basicEl = document.getElementById('tierViewBasic');
+    const masterEl = document.getElementById('tierViewMaster');
+    if (freeEl) freeEl.style.display = 'none';
+    if (targetTier === 'master') {
+      if (basicEl) basicEl.style.display = 'none';
+      if (masterEl) masterEl.style.display = 'block';
+    } else {
+      if (masterEl) masterEl.style.display = 'none';
+      if (basicEl) basicEl.style.display = 'block';
+    }
+  };
+
   window.startSecondMomkokDiagnosis = function () {
+    if (state.tier !== 'free' && !window.isMasterKeyActive && state.quotaUsed >= state.quotaTotal) {
+      alert('⛔ [알림번호 사용 횟수(총 2회) 모두 소진]\n\n결제 1회당 제공되는 자녀 2명(총 2회) 진단 횟수를 모두 사용하셨습니다.\n이미 생성된 리포트를 PDF로 저장하시거나, 추가 진단이 필요하신 경우 새로 신청해 주세요.');
+      return;
+    }
     injectConsoleStepsHTML();
     state.step = 1;
     updateStepUI();
@@ -2834,11 +2865,31 @@
   };
 
   window.completeMomkokDiagnosis = function (opts) {
+    if (state.tier !== 'free' && !window.isMasterKeyActive && (!opts || !opts.silent)) {
+      if (state.quotaUsed >= state.quotaTotal) {
+        alert('⛔ [알림번호 사용 횟수(총 2회) 모두 소진]\n\n결제 1회당 제공되는 자녀 2명(총 2회) 진단 횟수를 모두 사용하셨습니다.\n상단의 [1회차·2회차 결과 보기]로 기존 결과를 확인하시거나, 추가 진단이 필요하신 경우 새로 신청해 주세요.');
+        return;
+      }
+      // 동일 세션 내에서 2회차 진단을 생성하는 순간 서버/로컬 카운트도 2회(만료)로 동기화
+      if (state.quotaUsed === 1 && state.activeCode && state.activeCode !== '4150' && state.activeCode !== '5804') {
+        try {
+          localStorage.setItem('momkok_code_usage_' + state.activeCode, '2');
+        } catch (e) {}
+        try {
+          fetch('/api/bank-webhook', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'consume_code', code: state.activeCode })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+    }
+
     const d = collectUserData();
     renderAllTierViews(d);
 
     if (state.tier !== 'free' && (!opts || !opts.silent)) {
-      if (state.quotaUsed < state.quotaTotal) {
+      if (window.isMasterKeyActive || state.quotaUsed < state.quotaTotal) {
         state.quotaUsed++;
         const label = d.mode === 'CAREER' ? `${d.majorDetail}` : `${d.school} ${d.grade}`;
         state.savedReports.push({ label, data: JSON.parse(JSON.stringify(d)) });
@@ -3118,26 +3169,15 @@ ${directUrl}`;
   function initMomkokEngine() {
     state.tier = detectInitialTier();
 
-    // [방법 1] URL에 ?view=35 또는 ?view=20 이 있을 때: 메인 입력창을 거치지 않고 즉시 리포트 렌더링!
+    // [방법 1] URL에 ?view=35 또는 ?view=20 이 있을 때: handleDirectReportView()에서 2회 제한 검증 후 렌더링
     const sp = new URLSearchParams(window.location.search);
     const viewParam = sp.get('view');
     const isReportPage = window.location.pathname.toLowerCase().includes('report');
     if (isReportPage || viewParam === '35' || viewParam === 'master' || viewParam === '20' || viewParam === 'basic') {
-      window.isMasterKeyActive = true;
-      const d = collectUserData();
-      renderAllTierViews(d);
-
-      const is35 = (viewParam === '20' || viewParam === 'basic') ? false : true;
-      const freeEl = document.getElementById('tierViewFree');
-      const basicEl = document.getElementById('tierViewBasic');
-      const masterEl = document.getElementById('tierViewMaster');
-      if (freeEl) freeEl.style.display = 'none';
-      if (is35) {
-        if (basicEl) basicEl.style.display = 'none';
-        if (masterEl) masterEl.style.display = 'block';
-      } else {
-        if (masterEl) masterEl.style.display = 'none';
-        if (basicEl) basicEl.style.display = 'block';
+      const directCode = (sp.get('code') || sp.get('c') || '').trim();
+      if (directCode === '4150' || directCode === '5804') {
+        window.isMasterKeyActive = true;
+        window.renderMomkokDirectReport((viewParam === '20' || viewParam === 'basic') ? 'basic' : 'master');
       }
       return;
     }
