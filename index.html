@@ -4444,12 +4444,12 @@
       </div>
 
       <!-- 입금 승인 요청 안내 배너 -->
-      <div style="background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; padding:9px 12px; margin-bottom:12px; text-align:left; font-size:12px; color:#065f46; line-height:1.45;">
+      <div id="payPreRequestBanner" style="background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; padding:9px 12px; margin-bottom:12px; text-align:left; font-size:12px; color:#065f46; line-height:1.45;">
         <strong>📲 담당자 확인 즉시 알림번호 발송:</strong> 아래 <strong>실제 통장 입금자 성함</strong>과 휴대폰 번호를 입력하고 요청을 누르면, 담당자(<strong>010-5110-5770</strong>)에게 승인 요청 문자가 즉시 전송되며 승인 즉시 <strong>알림번호 문자</strong>가 발송됩니다.
       </div>
-      <div id="autoDepositWaitBox" style="display:none; background:#eff6ff; border:1.5px solid #60a5fa; border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
-        <div style="font-size:13px; font-weight:800; color:#1d4ed8; margin-bottom:4px;">⏳ 담당자(010-5110-5770) 입금 확인 및 승인 대기 중...</div>
-        <div id="autoDepositWaitStatus" style="font-size:11.5px; color:#334155;">담당자가 입금을 확인하고 승인을 누르면 알림번호 문자가 발송되며, 이 창도 자동으로 닫히고 리포트가 즉시 열립니다.</div>
+      <div id="autoDepositWaitBox" style="display:none; background:#fffbeb; border:2px solid #f59e0b; border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
+        <div style="font-size:13.5px; font-weight:900; color:#b45309; margin-bottom:4px;">⏳ [승인 전 · 대기 중] 담당자(010-5110-5770) 입금 확인 중</div>
+        <div id="autoDepositWaitStatus" style="font-size:11.5px; color:#78350f; line-height:1.5;">담당자가 입금을 확인하고 승인을 누르면 알림번호 문자가 발송되며, 이 창도 자동으로 닫히고 리포트가 즉시 열립니다.</div>
       </div>
       <!-- 입금자 정보 입력 -->
 
@@ -4754,9 +4754,61 @@
 
   }
 
+  function setPayModalPendingState(isPending, info) {
+    const preBanner = document.getElementById('payPreRequestBanner');
+    const waitBox = document.getElementById('autoDepositWaitBox');
+    const waitStatus = document.getElementById('autoDepositWaitStatus');
+    const badge = document.getElementById('payModalBadge');
+    const btn = document.getElementById('payConfirmBtn');
+    const nameInput = document.getElementById('payDepositorName');
+    const phoneInput = document.getElementById('payDepositorPhone');
+
+    if (isPending) {
+      if (preBanner) preBanner.style.display = 'none';
+      if (waitBox) waitBox.style.display = 'block';
+      if (badge) {
+        badge.textContent = '⏳ [승인 전] 담당자 입금 승인 대기 중';
+        badge.style.background = '#fef3c7';
+        badge.style.color = '#b45309';
+      }
+      if (btn) {
+        btn.textContent = '⏳ 승인 대기 중 (승인 전)';
+        btn.disabled = true;
+        btn.style.background = '#f59e0b';
+        btn.style.color = '#ffffff';
+        btn.style.cursor = 'not-allowed';
+        btn.style.opacity = '0.9';
+      }
+      if (nameInput) { nameInput.readOnly = true; nameInput.style.background = '#f1f5f9'; }
+      if (phoneInput) { phoneInput.readOnly = true; phoneInput.style.background = '#f1f5f9'; }
+      if (waitStatus && info) {
+        waitStatus.innerHTML = '입금자명 <strong>[' + info.name + ']</strong> / 금액 <strong>[' + Number(info.amount).toLocaleString() + '원]</strong> 요청 완료!<br>아직 <strong>승인 전</strong> 상태이며, 담당자(<strong>010-5110-5770</strong>)가 승인을 누르면 <strong>' + info.phone + '</strong>로 알림번호 문자가 발송되고 이 창에서 리포트가 바로 열립니다.';
+      }
+      return;
+    }
+
+    if (preBanner) preBanner.style.display = 'block';
+    if (waitBox) waitBox.style.display = 'none';
+    if (badge) {
+      badge.style.background = '';
+      badge.style.color = '';
+    }
+    if (btn) {
+      btn.disabled = false;
+      btn.style.background = '#2563eb';
+      btn.style.color = '#ffffff';
+      btn.style.cursor = 'pointer';
+      btn.style.opacity = '1';
+    }
+    if (nameInput) { nameInput.readOnly = false; nameInput.style.background = '#ffffff'; }
+    if (phoneInput) { phoneInput.readOnly = false; phoneInput.style.background = '#ffffff'; }
+  }
+
   function openDepositModal(tier) {
 
     window.__pendingDepositTier = (tier === 'basic' || tier === 'master') ? tier : 'master';
+
+    setPayModalPendingState(false);
 
     const modal = document.getElementById('paymentModal');
 
@@ -5195,7 +5247,7 @@
     const btn = document.getElementById('payConfirmBtn');
     const origBtnText = btn ? btn.textContent : '';
     if (btn) {
-      btn.textContent = '자동 입금확인 등록 중...';
+      btn.textContent = '승인 요청 전송 중...';
       btn.disabled = true;
     }
 
@@ -5221,17 +5273,17 @@
       });
       const data = await res.json().catch(() => ({}));
 
-      if (btn) {
-        btn.textContent = origBtnText;
-        btn.disabled = false;
-      }
-
       if (data && !data.ok) {
+        if (btn) {
+          btn.textContent = origBtnText;
+          btn.disabled = false;
+        }
         alert('입금 신청 접수 중 오류가 발생했습니다: ' + (data.message || '다시 시도해 주세요.'));
         return;
       }
 
       if (data && data.status === 'approved') {
+        setPayModalPendingState(false);
         closePayModal();
         const targetTier = isMaster ? 'master' : 'basic';
         window.unlockedTier = targetTier;
@@ -5249,17 +5301,12 @@
       }
 
       const orderId = (data && data.order && data.order.id) ? data.order.id : '';
-      const waitBox = document.getElementById('autoDepositWaitBox');
-      const waitStatus = document.getElementById('autoDepositWaitStatus');
-      if (waitBox) waitBox.style.display = 'block';
-      if (waitStatus) {
-        waitStatus.innerHTML = '입금자명 <strong>[' + name + ']</strong> / 금액 <strong>[' + amount.toLocaleString() + '원]</strong> 승인 요청 완료!<br>담당자(<strong>010-5110-5770</strong>)가 문자의 승인 링크를 누르면 알림번호 문자가 발송되고 이 창에서도 리포트가 즉시 열립니다.';
-      }
+      setPayModalPendingState(true, { name: name, phone: phone, amount: amount });
 
       loadBankWebhookOrders();
       startAutoDepositPolling(orderId, sampleCode, isMaster, name, phone, amount);
 
-      alert('✅ [입금 승인 요청 전송 완료]\n\n• 입금계좌: KB국민은행 626402-01-239069 (예금주: 송해석)\n• 입금자명: ' + name + '\n• 입금금액: ' + amount.toLocaleString() + '원\n\n담당자(010-5110-5770)에게 1터치 승인 요청 문자가 발송되었습니다.\n계좌 이체 후 담당자가 승인 링크를 누르면, 휴대폰(' + phone + ')으로 알림번호 문자가 발송되고 현재 화면의 리포트도 자동으로 열립니다.');
+      alert('✅ [승인 요청 완료 · 현재 상태: 승인 전(대기 중)]\n\n• 입금계좌: KB국민은행 626402-01-239069 (예금주: 송해석)\n• 입금자명: ' + name + '\n• 입금금액: ' + amount.toLocaleString() + '원\n\n담당자(010-5110-5770)에게 1터치 승인 요청 문자가 발송되었습니다.\n승인 전에는 리포트가 열리지 않으며, 담당자가 승인을 누르는 즉시 휴대폰(' + phone + ')으로 알림번호 문자가 발송되고 현재 화면도 자동으로 열립니다.');
     } catch (e) {
       if (btn) {
         btn.textContent = origBtnText;
@@ -5284,8 +5331,7 @@
         const data = await res.json().catch(() => ({}));
         if (data && data.ok && data.status === 'approved') {
           clearInterval(activeDepositPollTimer);
-          const waitBox = document.getElementById('autoDepositWaitBox');
-          if (waitBox) waitBox.style.display = 'none';
+          setPayModalPendingState(false);
           closePayModal();
           const targetTier = isMaster ? 'master' : 'basic';
           window.unlockedTier = targetTier;
