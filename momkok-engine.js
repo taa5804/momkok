@@ -332,8 +332,9 @@
     const rawField = (majorField || '').trim();
     const m = rawDetail || rawField || '경영·인문·사회';
     const clsTarget = (rawDetail && rawDetail !== rawField) ? rawDetail : (rawField || m);
-    const isStem = /컴퓨터|소프트웨어|AI|인공지능|전기|전자|반도체|기계|자동차|메카|화학|화공|신소재|배터리|건축|토목|산업공학|데이터|수학|물리|정보통신|로봇|항공|조선|금속|환경|안전공학/.test(clsTarget)
-      || (!rawDetail && /공학|IT|컴퓨터|반도체/.test(rawField));
+    const isRailway = /철도|기관사|철도관제|철도차량|철도경영/.test(clsTarget);
+    const isStem = !isRailway && (/컴퓨터|소프트웨어|AI|인공지능|전기|전자|반도체|기계|자동차|메카|화학|화공|신소재|배터리|건축|토목|산업공학|데이터|수학|물리|정보통신|로봇|항공|조선|금속|환경|안전공학/.test(clsTarget)
+      || (!rawDetail && /공학|IT|컴퓨터|반도체/.test(rawField)));
     const isMedicalLic = /간호|물리치료|치위생|치기공|방사선|임상병리|작업치료|응급구조|약학|의학|한의|수의|보건/.test(clsTarget)
       || (!rawDetail && /간호|보건|의료|약학/.test(rawField));
     const isPoliceDefenseLaw = /경찰|국방|군사|경호|보안|안보|범죄|소방|법학|법무|행정|공공|정치|외교/.test(clsTarget);
@@ -429,7 +430,17 @@
     let avoidRoles = '';
 
     const isIntrovert = energy.includes('내향');
-    if (isStem) {
+    if (isRailway) {
+      topIndustries = [
+        { rank: '1순위 유망 분야', name: '한국철도공사(코레일) · SR · 전국 도시철도(서울·광주·부산·대구교통공사)', outlook: '초봉 4,200~5,200만 원 / 정년 보장 공기업 최상위 안정성', matchReason: `[${m}] 전공과 제2종 전기차량 운전면허·철도관제자격증·철도관련 기사 취득 시 공기업 NCS 서류·면접에서 압도적 우위` },
+        { rank: '2순위 유망 분야', name: '철도차량 제작·신호제어 대기업 및 중견기업 (현대로템·우진산전·LS일렉트릭·다원시스)', outlook: '초봉 4,500~5,800만 원 / 글로벌 철도·GTX·해외 수주 확대', matchReason: `철도 차량·신호·운행 메커니즘 이해도를 바탕으로 제작·시험운전·유지보수 엔지니어/운영 직무 진입 가능` },
+        { rank: '3순위 유망 분야', name: '국가철도공단 · 국토교통부 산하 교통안전 공공기관 · 물류(SCM) 기업', outlook: '초봉 4,300~5,400만 원 / 블라인드 채용 및 지역인재 전형 유리', matchReason: `전공 특성화 경력과 컴퓨터활용능력·한국사·어학 가산점을 결합하면 공공기관 합격 확률 극대화` }
+      ];
+      bestRoles = isIntrovert
+        ? ['철도관제 · 신호통신 · 차량 정비/품질 엔지니어', '철도 공기업 안전관리 · 시설/시스템 점검', '철도 물류 데이터·운행 스케줄 운영 관리']
+        : ['철도 기관사(승무) · 역무/여객 운영 매니저', '철도차량 제작·시운전 프로젝트 매니저(PM)', '철도·모빌리티 공기업 일반행정 및 대외협력'];
+      avoidRoles = '전공 면허·철도 특화 역량을 전혀 활용하지 않는 단순 비정규 사무·단기 소모성 영업직';
+    } else if (isStem) {
       topIndustries = [
         { rank: '1순위 유망 산업', name: '차세대 반도체 · 이차전지(배터리) · 첨단 소부장 산업', outlook: '초봉 4,800~6,200만 원 / 향후 10년 인력 부족 지속', matchReason: `[${m}] 전공 지식을 100% 활용 가능하며, 문과 대비 서류 통과율이 3.2배 높은 핵심 국가전략 산업` },
         { rank: '2순위 유망 산업', name: 'AI · 클라우드 · 스마트팩토리 · 로봇 자동화 솔루션', outlook: '초봉 4,500~5,800만 원 / 전 산업군 디지털 전환 필수', matchReason: `데이터 분석력 및 논리적 설계 역량(${blood}·${style})과 결합 시 대체 불가능한 엔지니어로 성장 가능` },
@@ -501,6 +512,7 @@
       bestRoles,
       avoidRoles,
       isStem,
+      isRailway,
       isMedicalLic,
       isPoliceDefenseLaw,
       isEduWelfare
@@ -736,6 +748,11 @@
 
     if (mode === 'CAREER') {
       const allUnivs = (window.MOMKOK_ALL_UNIVS || []).filter(u => u.sido === sido);
+      allUnivs.sort((a, b) => {
+        const aHit = (a.sigun === sigun) ? 0 : 1;
+        const bHit = (b.sigun === sigun) ? 0 : 1;
+        return aHit - bHit;
+      });
       const list = allUnivs.length > 0
         ? allUnivs.map(u => u.name)
         : ['전남대학교', '조선대학교', '서울대학교', '연세대학교', '고려대학교', '성균관대학교', '한양대학교', '중앙대학교', '건국대학교', '부산대학교', '경북대학교', '충남대학교', '전북대학교', '호남대학교', '광주대학교', '동신대학교', '순천대학교', '목포대학교', '전남과학대학교', '조선이공대학교'];
@@ -764,11 +781,92 @@
     detailEl.placeholder = phMap[fieldEl.value] || '세부 전공과목 직접 입력 (미입력 시 위 선택 계열로 분석)';
   };
 
+  function inferMajorFieldFromDept(deptName, deptCat) {
+    const s = (deptName || '') + ' ' + (deptCat || '');
+    if (/간호|물리치료|치위생|방사선|임상병리|작업치료|응급|약학|의예|의학|치의|한의|수의|보건|바이오|생명/.test(s)) return '간호·보건·의료·약학·바이오';
+    if (/사범|교육|유아|상담|심리|사회복지|복지|초등|특수/.test(s)) return '사범·교육·심리·사회복지';
+    if (/컴퓨터|소프트웨어|SW|AI|인공지능|전기|전자|반도체|기계|화학|화공|신소재|배터리|건축|토목|공학|철도차량|철도운전·관제|철도운전시스템|공대/.test(s)) return '공학·IT·컴퓨터·AI·반도체';
+    if (/경영|경제|회계|금융|무역|물류|호텔|관광|철도경영|철도운전경영|상경/.test(s)) return '경영·경제·회계·금융·무역';
+    if (/디자인|예술|미술|음악|체육|미용|조리|콘텐츠|예체능/.test(s)) return '디자인·예체능·관광·조리';
+    return '인문·어문·사회·행정·미디어';
+  }
+
+  window.refreshCareerUnivDepts = function () {
+    const schoolEl = document.getElementById('diagSchool');
+    const customEl = document.getElementById('diagSchoolCustom');
+    const deptSel = document.getElementById('diagUnivDeptSelect');
+    const lblEl = document.getElementById('mkCareerMajorLabel');
+    const badgeEl = document.getElementById('mkUnivDeptBadge');
+    if (!schoolEl || !deptSel) return;
+
+    const rawSchool = (schoolEl.value === '직접입력' && customEl && customEl.value.trim()) ? customEl.value.trim() : schoolEl.value;
+    const univList = window.MOMKOK_ALL_UNIVS || [];
+    const univObj = univList.find(u => u.name === rawSchool)
+      || univList.find(u => rawSchool && rawSchool !== '직접입력' && u.name.replace('대학교', '대') === rawSchool.replace('대학교', '대'));
+
+    if (lblEl) {
+      lblEl.textContent = (univObj && univObj.name)
+        ? `4. [${univObj.name}] 개설 학과 선택 & 세부 전공 (442개 대학 학과 DB 연동)`
+        : '4. 대학 전공 계열 선택 및 세부 전공과목 직접 입력';
+    }
+
+    if (univObj && Array.isArray(univObj.depts) && univObj.depts.length > 0) {
+      const expanded = [];
+      univObj.depts.forEach(d => {
+        const parts = String(d.name || '').split(/\s*\/\s*/).map(p => p.trim()).filter(Boolean);
+        if (parts.length > 1 && !/\(.*\/.*\)/.test(d.name)) {
+          parts.forEach(p => expanded.push({ name: p, cat: d.cat || '', susi: d.susi || '', jungsi: d.jungsi || '', target: d.target || '' }));
+        } else {
+          expanded.push({ name: d.name, cat: d.cat || '', susi: d.susi || '', jungsi: d.jungsi || '', target: d.target || '' });
+        }
+      });
+      deptSel.style.display = 'block';
+      deptSel.innerHTML = expanded.map((item, idx) => {
+        const enc = encodeURIComponent(JSON.stringify(item));
+        return `<option value="${enc}" ${idx === 0 ? 'selected' : ''}>[${univObj.name}] ${item.name} (${item.cat})</option>`;
+      }).join('') + `<option value="__CUSTOM__">➕ 위 목록 외 세부 학과 직접 입력</option>`;
+      deptSel.dataset.univName = univObj.name;
+      deptSel.dataset.univTrait = univObj.trait || '';
+      window.onMomkokUnivDeptChange();
+    } else {
+      deptSel.style.display = 'none';
+      deptSel.innerHTML = '<option value="__CUSTOM__" selected>직접 입력</option>';
+      if (badgeEl) badgeEl.style.display = 'none';
+    }
+  };
+
+  window.onMomkokUnivDeptChange = function () {
+    const deptSel = document.getElementById('diagUnivDeptSelect');
+    const fieldEl = document.getElementById('diagMajorField');
+    const detailEl = document.getElementById('diagMajorDetail');
+    const badgeEl = document.getElementById('mkUnivDeptBadge');
+    if (!deptSel || !fieldEl || !detailEl) return;
+
+    if (deptSel.value === '__CUSTOM__') {
+      detailEl.value = '';
+      detailEl.placeholder = '예: 원하시는 정확한 학과명을 직접 입력하세요';
+      if (badgeEl) badgeEl.style.display = 'none';
+      return;
+    }
+    try {
+      const item = JSON.parse(decodeURIComponent(deptSel.value));
+      const inferred = inferMajorFieldFromDept(item.name, item.cat);
+      fieldEl.value = inferred;
+      detailEl.value = item.name;
+      window.onMomkokMajorFieldChange();
+      if (badgeEl) {
+        badgeEl.style.display = 'block';
+        badgeEl.innerHTML = `🏫 <strong>${deptSel.dataset.univName || ''}</strong> · <span style="color:#1d4ed8; font-weight:800;">${item.name}</span> (${item.cat})<br><span style="color:#475569;">입결 기준: 수시 ${item.susi} · 정시 ${item.jungsi} | ${item.target}</span>`;
+      }
+    } catch (e) {}
+  };
+
   window.onMomkokSchoolSelectChange = function () {
     const schoolEl = document.getElementById('diagSchool');
     const customBox = document.getElementById('diagSchoolCustomBox');
     if (!schoolEl || !customBox) return;
     customBox.style.display = (schoolEl.value === '직접입력') ? 'block' : 'none';
+    window.refreshCareerUnivDepts();
   };
 
   window.onMomkokGradeTrackChange = function () {
@@ -894,7 +992,7 @@
           </div>
           <select id="diagSchool" class="select-ctrl" onchange="onMomkokSchoolSelectChange()"></select>
           <div id="diagSchoolCustomBox" style="display:none; margin-top:6px;">
-            <input type="text" id="diagSchoolCustom" class="input-ctrl" placeholder="학교 이름을 직접 입력해 주세요 (예: 광주 무진중학교, OO군 OO고등학교)">
+            <input type="text" id="diagSchoolCustom" class="input-ctrl" oninput="window.refreshCareerUnivDepts()" placeholder="학교 이름을 직접 입력해 주세요 (예: 광주 무진중학교, OO군 OO고등학교)">
           </div>
         </div>
 
@@ -1083,7 +1181,9 @@
         <!-- [대학 · 취업 · 진로 전용: 전공 + 학점 + 자격증 + 어학 + 희망목표기업] -->
         <div id="mkStep2CareerBox" style="display:none;">
           <div class="field-box">
-            <label>4. 대학 전공 계열 선택 및 세부 전공과목 직접 입력</label>
+            <label id="mkCareerMajorLabel">4. 선택 대학교 개설 학과 선택 &amp; 세부 전공 (442개 대학 연동)</label>
+            <select id="diagUnivDeptSelect" class="select-ctrl" onchange="window.onMomkokUnivDeptChange()" style="margin-bottom:6px; border-color:#2563eb; background:#eff6ff;"></select>
+            <div id="mkUnivDeptBadge" style="display:none; font-size:11.5px; line-height:1.45; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:7px 10px; margin-bottom:6px; color:#0f172a;"></div>
             <select id="diagMajorField" class="select-ctrl" onchange="window.onMomkokMajorFieldChange()" style="margin-bottom:6px;">
               <option value="공학·IT·컴퓨터·AI·반도체" selected>💻 공학 · IT · 컴퓨터 · 전기전자 · 기계 · 화공 · 반도체</option>
               <option value="경영·경제·회계·금융·무역">📊 경영 · 경제 · 회계 · 금융 · 무역 · 물류(SCM)</option>
@@ -1851,7 +1951,7 @@
             <thead><tr><th>평가 요소</th><th>지원자 현재 입력 데이터</th><th>전년도 채용 시장 평가 및 유불리</th></tr></thead>
             <tbody>
               <tr><td><strong>출신 대학 티어</strong></td><td>${d.school} (${carEval.univTierLabel})</td><td>${carEval.univTierLabel.includes('최상위') || carEval.univTierLabel.includes('거점국립') ? '대기업 서류 정량컷 및 지역인재 전형에서 강력한 우위 보유' : '블라인드 공기업 전형 또는 직무 자격증·실무 인턴으로 학벌 허들 돌파 필수'}</td></tr>
-              <tr><td><strong>전공 시장성</strong></td><td>${(d.majorDetail && d.majorDetail !== d.majorField) ? `${d.majorDetail} (${d.majorField})` : d.majorDetail}</td><td>${carEval.isStem ? '이공계 기술직군으로 문과 대비 채용 규모 3배 이상 유리' : (carEval.isMedicalLic ? '국가면허 직결 전문 분야로 불황 무관 높은 취업률 보장' : (carEval.isPoliceDefenseLaw ? '공공·안전·법무·공무원 및 기업 보안/안전관리(EHS) 직군 특화 경쟁력 보유' : (carEval.isEduWelfare ? '국가자격·교육·복지 공공기관 및 기업 HRD/에듀테크 특화 분야 유리' : '일반 사무·경영 직무 경쟁이 치열하므로 산업군(제조B2B/금융/공공) 타깃팅이 생명')))}</td></tr>
+              <tr><td><strong>전공 시장성</strong></td><td>${(d.majorDetail && d.majorDetail !== d.majorField) ? `${d.majorDetail} (${d.majorField})` : d.majorDetail}</td><td>${carEval.isRailway ? '철도 특성화(기관사·관제·차량) 공기업·코레일·SR 전문직 트랙 유리' : (carEval.isStem ? '이공계 기술직군으로 문과 대비 채용 규모 3배 이상 유리' : (carEval.isMedicalLic ? '국가면허 직결 전문 분야로 불황 무관 높은 취업률 보장' : (carEval.isPoliceDefenseLaw ? '공공·안전·법무·공무원 및 기업 보안/안전관리(EHS) 직군 특화 경쟁력 보유' : (carEval.isEduWelfare ? '국가자격·교육·복지 공공기관 및 기업 HRD/에듀테크 특화 분야 유리' : '일반 사무·경영 직무 경쟁이 치열하므로 산업군(제조B2B/금융/공공) 타깃팅이 생명'))))}</td></tr>
             </tbody>
           </table>
         `
@@ -1962,7 +2062,7 @@
         body: `
           <p><strong>[돈과 시간을 아끼는 자격증 우선순위]</strong> 인사담당자가 쳐다보지도 않는 민간 자격증 10개는 아무 쓸모가 없습니다. 전공(<strong>${d.majorDetail}</strong>)과 목표 기업(<strong>${d.careerGoal}</strong>) 서류 전형에서 즉시 가산점으로 인정되는 <strong>'진짜 알짜 자격증·어학'</strong>만 최단기간에 취득하십시오.</p>
           <p>1) <strong>1~2개월 차 (어학 속전속결):</strong> ${d.langScore.includes('850+') ? '현재 어학 성적이 우수하므로 유지하되 비즈니스 영어 회화 감각만 점검하십시오.' : '대기업·중견기업 타깃이면 2주 단기 완성이 가능한 [OPIc IM2~IH 또는 토익스피킹 AL]을 먼저 따고, 공기업 타깃이면 [토익 800점+]을 최우선으로 확보하십시오.'}<br>
-          2) <strong>3~4개월 차 (직무 필살기 자격증):</strong> ${carEval.isStem ? '전공 국가기술자격(정보처리기사·전기기사·화공기사·산업안전기사·품질경영기사 중 1개) + 데이터 자격증(SQLD/ADsP) 조합이 무적입니다.' : (carEval.isPoliceDefenseLaw ? '산업안전기사·위험물산업기사·방화관리자 또는 공기업 필수 가산점 [컴퓨터활용능력 1급 + 한국사 1급] 조합이 취업 문을 엽니다.' : (carEval.isEduWelfare ? '사회복지사·직업상담사·평생교육사 등 전공 국가자격 + 공기업 필수 [컴퓨터활용능력 1급 + 한국사 1급] 조합을 확보하십시오.' : '공기업 필수 가산점인 [컴퓨터활용능력 1급 + 한국사 1급] 또는 상경계 실무 자격증(전산세무회계·재경관리사·무역영어·물류관리사) 중 1개를 반드시 취득하십시오.'))}</p>
+          2) <strong>3~4개월 차 (직무 필살기 자격증):</strong> ${carEval.isRailway ? '제2종 전기차량 운전면허 · 철도교통 관제자격증명 · 철도관련 기사(철도차량/신호) + [컴활 1급·한국사 1급] 조합이 코레일·도시철도 공채의 핵심입니다.' : (carEval.isStem ? '전공 국가기술자격(정보처리기사·전기기사·화공기사·산업안전기사·품질경영기사 중 1개) + 데이터 자격증(SQLD/ADsP) 조합이 무적입니다.' : (carEval.isPoliceDefenseLaw ? '산업안전기사·위험물산업기사·방화관리자 또는 공기업 필수 가산점 [컴퓨터활용능력 1급 + 한국사 1급] 조합이 취업 문을 엽니다.' : (carEval.isEduWelfare ? '사회복지사·직업상담사·평생교육사 등 전공 국가자격 + 공기업 필수 [컴퓨터활용능력 1급 + 한국사 1급] 조합을 확보하십시오.' : '공기업 필수 가산점인 [컴퓨터활용능력 1급 + 한국사 1급] 또는 상경계 실무 자격증(전산세무회계·재경관리사·무역영어·물류관리사) 중 1개를 반드시 취득하십시오.')))}</p>
         `
       });
 
