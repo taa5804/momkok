@@ -4443,13 +4443,13 @@
 
       </div>
 
-      <!-- 자동 입금확인 안내 배너 -->
+      <!-- 입금 승인 요청 안내 배너 -->
       <div style="background:#ecfdf5; border:1px solid #6ee7b7; border-radius:10px; padding:9px 12px; margin-bottom:12px; text-align:left; font-size:12px; color:#065f46; line-height:1.45;">
-        <strong>🤖 실시간 자동 입금승인 가동중:</strong> 아래에 <strong>실제 통장에 찍히는 입금자 성함</strong>을 정확히 입력해 주시면, 입금 즉시 시스템이 자동 확인하여 리포트를 열고 문자로 알림번호를 발송합니다.
+        <strong>📲 담당자 확인 즉시 알림번호 발송:</strong> 아래 <strong>실제 통장 입금자 성함</strong>과 휴대폰 번호를 입력하고 요청을 누르면, 담당자(<strong>010-5110-5770</strong>)에게 승인 요청 문자가 즉시 전송되며 승인 즉시 <strong>알림번호 문자</strong>가 발송됩니다.
       </div>
       <div id="autoDepositWaitBox" style="display:none; background:#eff6ff; border:1.5px solid #60a5fa; border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
-        <div style="font-size:13px; font-weight:800; color:#1d4ed8; margin-bottom:4px;">⏳ KB국민은행 입금 내역 실시간 자동 감지 중...</div>
-        <div id="autoDepositWaitStatus" style="font-size:11.5px; color:#334155;">계좌 이체가 완료되면 이 창이 자동으로 닫히고 리포트가 즉시 열립니다.</div>
+        <div style="font-size:13px; font-weight:800; color:#1d4ed8; margin-bottom:4px;">⏳ 담당자(010-5110-5770) 입금 확인 및 승인 대기 중...</div>
+        <div id="autoDepositWaitStatus" style="font-size:11.5px; color:#334155;">담당자가 입금을 확인하고 승인을 누르면 알림번호 문자가 발송되며, 이 창도 자동으로 닫히고 리포트가 즉시 열립니다.</div>
       </div>
       <!-- 입금자 정보 입력 -->
 
@@ -5226,12 +5226,24 @@
         btn.disabled = false;
       }
 
+      if (data && !data.ok) {
+        alert('입금 신청 접수 중 오류가 발생했습니다: ' + (data.message || '다시 시도해 주세요.'));
+        return;
+      }
+
       if (data && data.status === 'approved') {
         closePayModal();
         const targetTier = isMaster ? 'master' : 'basic';
-        unlockedTier = targetTier;
-        showSpecificTierReport(targetTier);
-        alert('🎉 [자동 입금 확인 완료!]\n\n이미 입금하신 내역(' + amount.toLocaleString() + '원)이 확인되어 즉시 승인되었습니다!\n휴대폰(' + phone + ')으로도 전용 알림번호[' + sampleCode + '] 문자가 발송되었습니다.');
+        window.unlockedTier = targetTier;
+        if (typeof window.setMomkokSessionQuota === 'function') {
+          window.setMomkokSessionQuota(2, 0, sampleCode);
+        }
+        if (typeof window.activateMomkokTier === 'function') {
+          window.activateMomkokTier(targetTier, true);
+        } else {
+          showSpecificTierReport(targetTier);
+        }
+        alert('🎉 [입금 승인 완료!]\n\n입금 내역(' + amount.toLocaleString() + '원)이 확인되어 즉시 승인되었습니다!\n휴대폰(' + phone + ')으로도 전용 알림번호[' + sampleCode + '] 문자가 발송되었습니다.');
         loadBankWebhookOrders();
         return;
       }
@@ -5241,13 +5253,13 @@
       const waitStatus = document.getElementById('autoDepositWaitStatus');
       if (waitBox) waitBox.style.display = 'block';
       if (waitStatus) {
-        waitStatus.innerHTML = '입금자명 <strong>[' + name + ']</strong> / 금액 <strong>[' + amount.toLocaleString() + '원]</strong> 대기 등록 완료!<br>KB국민은행 계좌로 이체하시는 즉시 자동으로 리포트가 열리고 문자가 발송됩니다.';
+        waitStatus.innerHTML = '입금자명 <strong>[' + name + ']</strong> / 금액 <strong>[' + amount.toLocaleString() + '원]</strong> 승인 요청 완료!<br>담당자(<strong>010-5110-5770</strong>)가 문자의 승인 링크를 누르면 알림번호 문자가 발송되고 이 창에서도 리포트가 즉시 열립니다.';
       }
 
       loadBankWebhookOrders();
       startAutoDepositPolling(orderId, sampleCode, isMaster, name, phone, amount);
 
-      alert('✅ [자동 입금대기 등록 완료]\n\n• 입금계좌: KB국민은행 626402-01-239069 (예금주: 송해석)\n• 입금자명: ' + name + '\n• 입금금액: ' + amount.toLocaleString() + '원\n\n지금 위 계좌로 이체해 주시면, 입금 문자가 도착하는 즉시 자동 승인되어 휴대폰(' + phone + ')으로 알림번호 문자가 발송되고 화면의 리포트도 자동으로 열립니다!\n(만약 입금자명이나 금액이 다를 경우 담당자 010-5110-5770으로 즉시 확인 알림이 전송됩니다.)');
+      alert('✅ [입금 승인 요청 전송 완료]\n\n• 입금계좌: KB국민은행 626402-01-239069 (예금주: 송해석)\n• 입금자명: ' + name + '\n• 입금금액: ' + amount.toLocaleString() + '원\n\n담당자(010-5110-5770)에게 1터치 승인 요청 문자가 발송되었습니다.\n계좌 이체 후 담당자가 승인 링크를 누르면, 휴대폰(' + phone + ')으로 알림번호 문자가 발송되고 현재 화면의 리포트도 자동으로 열립니다.');
     } catch (e) {
       if (btn) {
         btn.textContent = origBtnText;
@@ -5276,10 +5288,17 @@
           if (waitBox) waitBox.style.display = 'none';
           closePayModal();
           const targetTier = isMaster ? 'master' : 'basic';
-          unlockedTier = targetTier;
-          showSpecificTierReport(targetTier);
+          window.unlockedTier = targetTier;
+          if (typeof window.setMomkokSessionQuota === 'function') {
+            window.setMomkokSessionQuota(2, 0, code);
+          }
+          if (typeof window.activateMomkokTier === 'function') {
+            window.activateMomkokTier(targetTier, true);
+          } else {
+            showSpecificTierReport(targetTier);
+          }
           loadBankWebhookOrders();
-          alert('🎉 [KB국민은행 실시간 입금 확인 및 자동승인 완료!]\n\n' + name + ' 학부모님의 입금(' + Number(amount).toLocaleString() + '원)이 확인되어 리포트가 즉시 열렸습니다!\n휴대폰(' + phone + ')으로도 알림번호[' + code + '] 및 직통 링크 문자가 발송되었습니다.');
+          alert('🎉 [담당자 입금 확인 및 승인 완료!]\n\n' + name + ' 학부모님의 입금(' + Number(amount).toLocaleString() + '원)이 승인되어 리포트가 즉시 열렸습니다!\n휴대폰(' + phone + ')으로도 알림번호[' + code + '] 및 직통 링크 문자가 발송되었습니다.');
         }
       } catch (e) {}
     }, 3000);
