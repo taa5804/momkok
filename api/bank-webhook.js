@@ -66,7 +66,7 @@ async function sendSmsMessage(toPhone, bodyText, subjectText) {
 
 // 학부모 리포트 열람 승인 문자 발송
 async function sendParentApprovalSms(order) {
-  const is35 = order.tier === "master" || Number(order.amount) >= 90000 || String(order.code).startsWith("99");
+  const is35 = order.tier === "master" || (!order.tier && Number(order.amount) >= 49000) || Number(order.amount) >= 90000 || String(order.code).startsWith("99");
   const viewParam = is35 ? "35" : "20";
   const reportName = is35 ? "35장 VIP 마스터 바이블" : "20장 기본형 정밀 바인더";
   const directUrl = `https://www.momkok.co.kr/report.html?view=${viewParam}&code=${order.code}`;
@@ -272,8 +272,9 @@ module.exports = async function handler(req, res) {
       const name = String(body.name || query.name || "").trim();
       const phone = String(body.phone || query.phone || "").replace(/\D/g, "");
       const tier = String(body.tier || query.tier || "basic").trim();
-      const isMaster = tier === "master" || String(body.amount || "").includes("99");
-      const amount = Number(String(body.amount || (isMaster ? 99000 : 49000)).replace(/\D/g, "")) || (isMaster ? 99000 : 49000);
+      const bodyAmtNum = Number(String(body.amount || "0").replace(/\D/g, "")) || 0;
+      const isMaster = tier === "master" || bodyAmtNum >= 49000 || String(body.amount || "").includes("99");
+      const amount = bodyAmtNum || (isMaster ? 49000 : 29000);
       const code = String(body.code || (isMaster ? "99" + Math.floor(1000 + Math.random() * 9000) : "" + Math.floor(1000 + Math.random() * 9000)));
       const school = String(body.school || "").trim();
       const grade = String(body.grade || "").trim();
