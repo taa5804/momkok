@@ -1089,10 +1089,91 @@ h2{margin:0 0 12px;font-size:18px;color:#0f172a;}
 </html>`);
 }
 
+
+function handleMomkokRss(req, res) {
+  const allUnivs = loadUnivs();
+  const allJobs = loadJobs();
+  const xmlEsc = (s) =>
+    String(s || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&apos;");
+
+  const items = [
+    { path: "/", title: "알라딘 맘콕 · AI 고교 입시·진로·대학 매칭", desc: "AI 학습 기질 진단, 고교학점제 선택과목, 전국 442개 대학 수시·정시 입결 매칭 플랫폼." },
+    { path: "/momkok-directory", title: "전국 대학·학과·고교 입시 디렉토리 | 알라딘 맘콕", desc: "전국 442개 대학, 35대 핵심 학과, 341개 고교, 주요 기업 연봉·입결 전체 디렉토리." },
+    { path: "/momkok-landing", title: "알라딘 맘콕 · AI 입시·진로 솔루션 | 맘콕", desc: "전국 442개 대학 학과별 수시·정시 입결과 AI 학습 기질·진로 매칭을 한 번에 확인하세요." },
+    { path: "/momkok-search", title: "전국 대학·학과 입결 실시간 검색기 | 맘콕", desc: "전국 4년제·전문대 학과별 수시 70% 등급컷, 정시 백분위, 선택과목을 바로 조회하세요." },
+    { path: "/momkok-job-search", title: "1,000대 기업 연봉·채용 스펙 검색기 | 맘콕", desc: "대기업·공기업·IT 신입 초봉, 평균 연봉, 채용 직무와 추천 대학·학과를 확인하세요." },
+  ];
+
+  for (const r of HIGHSCHOOL_REGIONS) {
+    items.push({
+      path: `/momkok-region/${enc(r.sido)}`,
+      title: `${r.sido} 대학·고교 입시 총람 | 알라딘 맘콕`,
+      desc: `${r.sido} 지역 전체 대학교·고등학교 수시·정시 등급컷 및 학과별 진학 로드맵 안내.`
+    });
+  }
+  for (const m of CORE_MAJORS) {
+    items.push({
+      path: `/major-info/${enc(m.name)}`,
+      title: `${m.name} 대학 순위·등급컷 | 알라딘 맘콕`,
+      desc: `전국 ${m.name} 수시·정시 입결 비교, 선택과목(${m.subjects}) 및 진로(${m.career}) 안내.`
+    });
+  }
+  for (const u of allUnivs.slice(0, 25)) {
+    items.push({
+      path: `/univ-info/${enc(u.sido)}/${enc(u.name)}`,
+      title: `${u.name} 수시·정시 입결 | 알라딘 맘콕`,
+      desc: `${u.name}(${u.sido}) 학과별 수시 70%컷·정시 백분위·등록금 총람.`
+    });
+  }
+  for (const j of allJobs.slice(0, 15)) {
+    items.push({
+      path: `/job-info/${enc(j.category)}/${enc(j.name)}`,
+      title: `${j.name} 연봉·채용 스펙 | 알라딘 맘콕`,
+      desc: `${j.name}(${j.category}) 신입 초봉 ${j.startPay}, 평균 연봉 ${j.avgPay}, 채용 직무 안내.`
+    });
+  }
+
+  const baseMs = Date.UTC(2026, 11, 12, 0, 0, 0);
+  const buildDate = new Date(baseMs).toUTCString();
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n';
+  xml += `  <title>알라딘 맘콕 - AI 고교 입시·진로·대학 입결</title>\n`;
+  xml += `  <link>${SITE_ORIGIN}/</link>\n`;
+  xml += `  <atom:link href="${SITE_ORIGIN}/rss.xml" rel="self" type="application/rss+xml" />\n`;
+  xml += `  <description>전국 442개 대학 수시·정시 등급컷, 고교학점제 선택과목, AI 적성·진로 매칭 플랫폼</description>\n`;
+  xml += `  <language>ko</language>\n`;
+  xml += `  <pubDate>${buildDate}</pubDate>\n`;
+  xml += `  <lastBuildDate>${buildDate}</lastBuildDate>\n`;
+  items.forEach((it, idx) => {
+    const link = xmlEsc(`${SITE_ORIGIN}${it.path}`);
+    const itemDate = new Date(baseMs - idx * 1800 * 1000).toUTCString();
+    xml += `  <item>\n`;
+    xml += `    <title>${xmlEsc(it.title)}</title>\n`;
+    xml += `    <link>${link}</link>\n`;
+    xml += `    <guid isPermaLink="true">${link}</guid>\n`;
+    xml += `    <description><![CDATA[${it.desc}]]></description>\n`;
+    xml += `    <pubDate>${itemDate}</pubDate>\n`;
+    xml += `  </item>\n`;
+  });
+  xml += '</channel>\n</rss>\n';
+
+  res.setHeader("Content-Type", "application/xml; charset=utf-8");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400");
+  return res.status(200).send(xml);
+}
+
 module.exports = async function handler(req, res) {
   const mode = String((req.query && req.query.mode) || "univ").trim();
   if (mode === "indexnow") {
     return handleIndexNowSubmit(req, res);
+  }
+  if (mode === "rss") {
+    return handleMomkokRss(req, res);
   }
   if (mode === "sitemap") {
     return handleDynamicSitemap(req, res);
