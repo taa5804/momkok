@@ -2841,7 +2841,7 @@
           <span style="display:inline-block;background:#fef3c7;color:#b45309;font-size:11.5px;font-weight:900;padding:3px 10px;border-radius:999px;margin-bottom:6px;">결제 전 실제 출력물 미리보기</span>
           <h2 style="margin:0;font-size:19px;font-weight:900;color:#0f172a;">49,000원(20장) · 99,000원(35장) 리포트는 실제로 이렇게 나옵니다</h2>
         </div>
-        <div style="font-size:12.5px;color:#475569;font-weight:700;">※ 아래 샘플은 실제 <strong>광주 북구 고려고등학교 2학년(내신 2.6등급)</strong> 기준 출력 예시입니다.</div>
+        <div style="font-size:12.5px;color:#475569;font-weight:700;">※ 아래 샘플은 실제 <strong>광주 북구 고려고 3학년(20장) · 금호고 3학년(35장)</strong> 기준 실전 출력 예시입니다.</div>
       </div>
 
       <div class="sample-grid">
@@ -2885,13 +2885,13 @@
             <p style="margin:0;font-size:12.5px;color:#475569;">대교협 70%컷 기반 수시 6장 원서 조합표, 과목별 A+ 세특 보고서 초안 3편, 구술면접 10문10답 대본, 학원(월 92만 원) 구조조정 판정표까지 포함됩니다.</p>
 
             <div class="sample-mini-sheet">
-              <div style="font-weight:900;color:#b45309;margin-bottom:4px;">📑 [샘플 발췌] 제1~13장 수시 6장·세특 대본·사교육 다이어트</div>
+              <div style="font-weight:900;color:#b45309;margin-bottom:4px;">📑 [샘플 발췌] 제21~35장 수시 6장·세특 대본·사교육 구조조정</div>
               <table class="sample-mini-table">
-                <thead><tr><th>VIP 추가 항목</th><th>고려고 2학년 진단 데이터 (예시)</th><th>맘콕 처방 결과</th></tr></thead>
+                <thead><tr><th>VIP 추가 항목</th><th>금호고 3학년 진단 데이터 (예시)</th><th>맘콕 처방 결과</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>수시 6장+1</strong></td><td>성대·중대 상향 / 건대·홍대 적정 / 전남대 안정</td><td>+ 지스트(GIST) 수시 6장 외 보너스 카드</td></tr>
-                  <tr><td><strong>세특·면접</strong></td><td>수학Ⅱ·물리학Ⅰ·국어 약점 방어 대본 부재</td><td>A+ 세특 초안 3편 + 압박면접 10문10답</td></tr>
-                  <tr><td><strong>수강 학원</strong></td><td>월 92만 원 (대형 판서식 등 4곳 중복 수강)</td><td style="color:#16a34a;font-weight:800;">월 52만 원 절감 (유지/퇴원 판정)</td></tr>
+                  <tr><td><strong>수시 6장 조합</strong></td><td>환산 4.7등급 · 목표 지역 국립대/사립대</td><td>상향(전남대/여수)·적정(순천·목포·조선)·안정 6장</td></tr>
+                  <tr><td><strong>세특·면접</strong></td><td>취약과목(수학 심화·서술형) 방어 대본</td><td>A+ 세특 초안 + 압박면접 10문10답 대본</td></tr>
+                  <tr><td><strong>D-30·사교육</strong></td><td>벼락치기 탈출 &amp; 취약과목 클리닉 전환</td><td style="color:#16a34a;font-weight:800;">D-30 역산표 + 3개년 로드맵 + 총평</td></tr>
                 </tbody>
               </table>
               <div class="sample-blur-strip">👀 아래 [한 학생 35장 전체 샘플 보기]를 누르면 제1장~제35장 전체를 처음부터 끝까지 읽어보실 수 있습니다</div>
@@ -4589,7 +4589,7 @@
 <script src="job-data.js?v=20261029_01"></script>
 <script src="univ-widget.js?v=20261029_01"></script>
 
-<script src="momkok-engine.js?v=20261212_01"></script>
+<script src="momkok-engine.js?v=20261212_02"></script>
 
   <!-- 관리자 전용 보안 로그인 모달 -->
 
@@ -5602,7 +5602,7 @@
   <div class="sample-modal-box">
     <div style="background:#0f172a;color:#fff;padding:15px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-shrink:0;">
       <div>
-        <div style="font-size:11.5px;color:#93c5fd;font-weight:700;">입금 전 결과물 사전 확인 (광주 북구 고려고 2학년 실제 예시)</div>
+        <div style="font-size:11.5px;color:#93c5fd;font-weight:700;">입금 전 결과물 사전 확인 (고려고 3학년 · 금호고 3학년 실제 출력 예시)</div>
         <div id="sampleModalTitle" style="font-size:17px;font-weight:900;">👑 99,000원 마스터팩(35장) 실제 리포트 샘플</div>
       </div>
       <button type="button" onclick="closeSampleModal()" style="background:rgba(255,255,255,0.15);color:#fff;border:none;width:32px;height:32px;border-radius:8px;font-size:16px;font-weight:900;cursor:pointer;">✕</button>
@@ -5665,30 +5665,35 @@ function switchSampleModal(tier) {
   if (tB) { tB.style.background = isB ? '#2563eb' : '#ffffff'; tB.style.color = isB ? '#ffffff' : '#1e293b'; }
   if (tM) { tM.style.background = !isB ? '#b45309' : '#ffffff'; tM.style.color = !isB ? '#ffffff' : '#1e293b'; }
   if (titleEl) titleEl.textContent = isB
-    ? '📄 예시 학생(고려고 2학년) 49,000원 기본형 전 20장 전체 보기'
-    : '👑 예시 학생(고려고 2학년) 99,000원 마스터팩 전 35장 전체 보기';
+    ? '📄 예시 학생(고려고 3학년 · 20장) 49,000원 기본형 전체 보기'
+    : '👑 예시 학생(금호고 3학년 · 35장) 99,000원 마스터팩 전체 보기';
   if (btnEl) {
     btnEl.style.background = isB ? '#2563eb' : '#d97706';
     btnEl.textContent = isB ? '🔑 내 아이 데이터로 49,000원(20장) 신청 ➔' : '👑 내 아이 데이터로 99,000원(35장) 신청 ➔';
   }
 
   const noticeBanner = `<div style="background:#eff6ff;border:1.5px solid #3b82f6;border-radius:12px;padding:14px 16px;margin-bottom:16px;font-size:13px;color:#1e3a8a;line-height:1.6;">
-    <strong>📌 실제 출력 예시 안내 (광주 북구 고려고등학교 2학년 남학생 · 내신 2.6등급 / 수학 2등급 · 국어 3등급 기준)</strong><br>
-    실제 결제 시에는 이 예시가 아닌 <strong>학부모님이 입력하신 자녀의 학교·학년·성적·기질·목표 대학 데이터</strong>에 맞춰 1:1 맞춤형 ${isB ? '20장' : '35장'} 전체 리포트가 생성되어 휴대폰 PDF로 영구 저장됩니다.
+    <strong>📌 실제 출력 예시 안내 (${isB ? '광주 북구 고려고등학교 3학년 남학생 · A형 외향형' : '광주 북구 금호고등학교 3학년 남학생 · O형 외향형 · 환산 4.7등급'} 기준)</strong><br>
+    실제 결제 시에는 이 예시가 아닌 <strong>학부모님이 입력하신 자녀의 학교·학년·성적·기질·목표 대학 데이터</strong>에 맞춰 아래 리포트와 동일한 형식·깊이의 1:1 맞춤형 ${isB ? '20장' : '35장'} 전체 리포트가 생성되어 휴대폰 PDF로 영구 저장됩니다.
   </div>`;
 
-  const cache = window.__MOMKOK_SAMPLE_CACHE__ || {};
-  const basicHtml = cache.basic || buildCleanSampleClone(document.getElementById('tierViewBasic'));
-  const masterHtml = cache.master || buildCleanSampleClone(document.getElementById('tierViewMaster'));
+  let fullContent = (typeof window.buildMomkokSampleReportHTML === 'function')
+    ? window.buildMomkokSampleReportHTML(currentSampleTier)
+    : '';
 
-  const basicForMaster = basicHtml.replace(/\[제 (\d+)장 \/ 총 20장\]/g, function(_, n) {
-    return '[제 ' + (parseInt(n, 10) + 15) + '장 / 총 35장 (2부 기본형)]';
-  });
-  const fullContent = isB
-    ? basicHtml
-    : (masterHtml +
-       '<div style="margin:24px 0 14px;padding:12px 16px;background:#1e3a8a;color:#fff;border-radius:10px;font-weight:900;font-size:15px;">📘 [2부 · 제16~35장] 49,000원 기본형 정밀 분석 20장 전권 통합 수록</div>' +
-       basicForMaster);
+  if (!fullContent) {
+    const cache = window.__MOMKOK_SAMPLE_CACHE__ || {};
+    const basicHtml = cache.basic || buildCleanSampleClone(document.getElementById('tierViewBasic'));
+    const masterHtml = cache.master || buildCleanSampleClone(document.getElementById('tierViewMaster'));
+    const basicForMaster = basicHtml.replace(/\[제 (\d+)장 \/ 총 20장\]/g, function(_, n) {
+      return '[제 ' + (parseInt(n, 10) + 15) + '장 / 총 35장 (2부 기본형)]';
+    });
+    fullContent = isB
+      ? basicHtml
+      : (masterHtml +
+         '<div style="margin:24px 0 14px;padding:12px 16px;background:#1e3a8a;color:#fff;border-radius:10px;font-weight:900;font-size:15px;">📘 [2부 · 제16~35장] 49,000원 기본형 정밀 분석 20장 전권 통합 수록</div>' +
+         basicForMaster);
+  }
 
   const bodyEl = document.getElementById('sampleModalBody');
   if (bodyEl) {
