@@ -4410,7 +4410,7 @@
 
         <div style="font-size:11.5px; color:#2563eb; margin-top:3px; line-height:1.45;">
 
-          보통 자녀가 2명인 학부모님을 위해, 결제 1회 시 <strong>첫째 자녀 + 둘째 자녀까지 총 2회 정밀 진단 및 35장 전권 휴대폰 PDF 영구 저장</strong> 혜택을 드립니다.
+          보통 자녀가 2명인 학부모님을 위해, 결제 1회 시 <strong>첫째 자녀 + 둘째 자녀까지 총 2회 정밀 진단 및 20장/35장 전권 휴대폰 PDF 영구 저장</strong> 혜택을 드립니다.
 
         </div>
 
@@ -4589,7 +4589,7 @@
 <script src="job-data.js?v=20261029_01"></script>
 <script src="univ-widget.js?v=20261029_01"></script>
 
-<script src="momkok-engine.js?v=20261212_02"></script>
+<script src="momkok-engine.js?v=20261212_03"></script>
 
   <!-- 관리자 전용 보안 로그인 모달 -->
 
@@ -4899,7 +4899,9 @@
 
   // [공통 알림번호 판별 및 열람 처리]
 
-  function processAccessCode(code, preferredTier) {
+  async function processAccessCode(code, preferredTier) {
+
+    code = String(code || '').trim();
 
     if (!code) {
 
@@ -4923,6 +4925,12 @@
 
       window.isMasterKeyActive = true;
 
+      if (typeof window.setMomkokSessionQuota === 'function') {
+
+        window.setMomkokSessionQuota(999, 0, '');
+
+      }
+
       alert('👑 [대표님 만능키(' + code + ') 가동 완료!]\n\n49,000원 기본형(20장)과 99,000원 VIP 마스터팩(35장)이 모두 전면 개방되었습니다!\n이제 왼쪽 진단기에서 원하시는 학교·학년·성적을 직접 입력하여 20장/35장 리포트를 자유롭게 생성·열람하실 수 있습니다.');
 
       if (typeof window.activateMomkokTier === 'function') {
@@ -4939,59 +4947,103 @@
 
     }
 
-    // 99로 시작하거나 master, vip인 경우 35장 마스터팩 오픈
-
-    // 일반 학부모 알림번호는 2회 사용 제한 관리 (자녀 2명 기준)
+    // 일반 학부모 알림번호는 서버(Supabase) + 로컬 2회 사용 제한 엄격 관리 (2회 초과 시 절대 불가)
 
     const usageKey = 'momkok_code_usage_' + code;
 
-    let usedCount = parseInt(localStorage.getItem(usageKey) || '0', 10);
+    let localUsed = parseInt(localStorage.getItem(usageKey) || '0', 10);
 
-    if (usedCount >= 2) {
+    if (localUsed >= 2) {
 
-      alert('⛔ [알림번호 열람 횟수 만료 (총 2회 소진)]\n\n해당 알림번호는 [자녀 2명(첫째+둘째) 총 2회 진단·열람 혜택]이 모두 소진되었습니다.\n\n추가 진단이 필요하신 경우 새롭게 신청해 주시기 바랍니다.\n(※ 이미 휴대폰에 저장해 두신 PDF 파일은 영구 보관됩니다.)');
+      window.isMasterKeyActive = false;
+
+      unlockedTier = 'free';
+
+      window.unlockedTier = 'free';
+
+      alert('⛔ [알림번호 열람 횟수 만료 (총 2회 소진)]\n\n해당 알림번호(' + code + ')는 [자녀 2명(첫째+둘째) 총 2회 진단·열람 혜택]이 모두 소진되어 더 이상 열 수 없습니다.\n\n추가 진단이 필요하신 경우 새롭게 신청해 주시기 바랍니다.\n(※ 이미 휴대폰에 저장해 두신 PDF 파일은 영구 보관됩니다.)');
 
       return;
 
     }
 
-    usedCount += 1;
+    let serverRes = null;
 
-    localStorage.setItem(usageKey, usedCount.toString());
+    try {
 
-    if (code.startsWith('99') || code.toLowerCase().includes('master') || code.toLowerCase().includes('vip')) {
+      const res = await fetch('/api/bank-webhook', {
 
-      unlockedTier = 'master';
+        method: 'POST',
 
-      showSpecificTierReport('master');
+        headers: { 'Content-Type': 'application/json' },
 
-      if (usedCount === 1) {
+        body: JSON.stringify({ action: 'consume_code', code: code })
 
-        alert('🎉 [인증 완료] 99,000원 VIP 마스터팩 풀 35장 컨설팅 바인더 오픈!\n\n👨‍👩‍👧‍👦 [1회차 열람] 잔여 열람 횟수: 1회 남음\n• 첫째 자녀 정밀 진단이 완료되었습니다.\n• 둘째 자녀용으로 1회 추가 진단/열람이 가능합니다.\n\n※ 상단의 [📥 내 휴대폰에 35장 PDF 저장] 버튼을 눌러 휴대폰에 꼭 소장해 두세요!');
+      });
 
-      } else {
+      serverRes = await res.json().catch(() => null);
 
-        alert('🎉 [인증 완료] 99,000원 VIP 마스터팩 풀 35장 컨설팅 바인더 오픈!\n\n👨‍👩‍👧‍👦 [2회차 최종 열람] 잔여 열람 횟수: 0회 (마지막 사용)\n• 둘째 자녀 진단 및 열람이 완료되었습니다.\n\n※ 이번이 마지막 열람이므로 반드시 상단의 [📥 내 휴대폰에 35장 PDF 저장] 버튼을 눌러 휴대폰 파일로 저장해 두세요!');
+    } catch (e) {}
 
-      }
+    if (serverRes && serverRes.expired) {
+
+      localStorage.setItem(usageKey, String(serverRes.usedCount || 2));
+
+      window.isMasterKeyActive = false;
+
+      unlockedTier = 'free';
+
+      window.unlockedTier = 'free';
+
+      alert('⛔ [알림번호 열람 횟수 만료 (총 2회 소진)]\n\n해당 알림번호(' + code + ')는 이미 2회(첫째+둘째 자녀) 사용이 완료되어 더 이상 열 수 없습니다.\n\n추가 진단이 필요하신 경우 새롭게 신청해 주시기 바랍니다.\n(※ 이미 휴대폰에 저장해 두신 PDF 파일은 영구 보관됩니다.)');
+
+      return;
+
+    }
+
+    const usedCount = (serverRes && typeof serverRes.usedCount === 'number') ? serverRes.usedCount : (localUsed + 1);
+
+    localStorage.setItem(usageKey, String(usedCount));
+
+    const remaining = Math.max(0, 2 - usedCount);
+
+    const isMasterTier = (serverRes && serverRes.tier === 'master') || code.startsWith('99') || code.toLowerCase().includes('master') || code.toLowerCase().includes('vip');
+
+    const resolvedTier = isMasterTier ? 'master' : 'basic';
+
+    window.isMasterKeyActive = false;
+
+    unlockedTier = resolvedTier;
+
+    window.unlockedTier = resolvedTier;
+
+    if (typeof window.setMomkokSessionQuota === 'function') {
+
+      window.setMomkokSessionQuota(1 + remaining, 0, code);
+
+    }
+
+    const tierLabel = isMasterTier ? '99,000원 VIP 마스터팩 풀 35장' : '49,000원 기본형 전권 20장';
+
+    const pdfPages = isMasterTier ? '35장' : '20장';
+
+    if (usedCount === 1) {
+
+      alert('🎉 [인증 완료] ' + tierLabel + ' 진단실 오픈!\n\n👨‍👩‍👧‍👦 [1회차 이용 시작] 잔여 횟수: 1회 남음 (총 2회 중 1회)\n• 첫째 자녀 정보를 왼쪽 진단기에서 입력·생성해 주세요.\n• 둘째 자녀용으로 1회 추가 진단이 가능합니다.\n\n※ 생성 후 상단/하단의 [📥 내 휴대폰에 ' + pdfPages + ' PDF 저장] 버튼으로 소장해 두세요!');
 
     } else {
 
-      // 그 외 알림번호 (예: 7894)는 20장 기본형 오픈
+      alert('🎉 [인증 완료] ' + tierLabel + ' 진단실 오픈!\n\n👨‍👩‍👧‍👦 [2회차 최종 이용] 잔여 횟수: 0회 (마지막 2회차)\n• 이번 진단이 2회 중 마지막 이용입니다. 이후 같은 알림번호로는 다시 열 수 없습니다.\n\n※ 반드시 생성 후 [📥 내 휴대폰에 ' + pdfPages + ' PDF 저장] 버튼으로 휴대폰 파일로 저장해 두세요!');
 
-      unlockedTier = 'basic';
+    }
 
-      showSpecificTierReport('basic');
+    if (typeof window.activateMomkokTier === 'function') {
 
-      if (usedCount === 1) {
+      window.activateMomkokTier(resolvedTier, true);
 
-        alert('🎉 [인증 완료] 49,000원 기본형 전권 20장 정밀 바인더 오픈!\n\n👨‍👩‍👧‍👦 [1회차 열람] 잔여 열람 횟수: 1회 남음\n• 첫째 자녀 정밀 진단이 완료되었습니다.\n• 둘째 자녀용으로 1회 추가 진단/열람이 가능합니다.\n\n※ 상단의 [📥 내 휴대폰에 20장 PDF 저장] 버튼을 눌러 휴대폰에 꼭 소장해 두세요!');
+    } else {
 
-      } else {
-
-        alert('🎉 [인증 완료] 49,000원 기본형 전권 20장 정밀 바인더 오픈!\n\n👨‍👩‍👧‍👦 [2회차 최종 열람] 잔여 열람 횟수: 0회 (마지막 사용)\n• 둘째 자녀 진단 및 열람이 완료되었습니다.\n\n※ 이번이 마지막 열람이므로 반드시 상단의 [📥 내 휴대폰에 20장 PDF 저장] 버튼을 눌러 휴대폰 파일로 저장해 두세요!');
-
-      }
+      showSpecificTierReport(resolvedTier);
 
     }
 
@@ -5330,7 +5382,7 @@
 
   // [문자 링크 클릭 시 메인화면 완전 스킵 & 20장/35장 리포트 직통 뷰어]
 
-  function handleDirectReportView() {
+  async function handleDirectReportView() {
 
     try {
 
@@ -5338,7 +5390,7 @@
 
       const view = params.get('view');
 
-      const code = params.get('code') || params.get('c') || '5804';
+      const code = (params.get('code') || params.get('c') || '').trim();
 
       if (!view) return;
 
@@ -5386,31 +5438,97 @@
 
       }
 
-      // 2회 열람 제한 카운트 (만능키 4150 / 5804 제외)
+      const showExpiredBlock = function(reasonText) {
+        window.isMasterKeyActive = false;
+        window.unlockedTier = 'free';
+        unlockedTier = 'free';
+        const f = document.getElementById('tierViewFree');
+        const b = document.getElementById('tierViewBasic');
+        const m = document.getElementById('tierViewMaster');
+        if (b) { b.innerHTML = ''; b.style.display = 'none'; }
+        if (m) { m.innerHTML = ''; m.style.display = 'none'; }
+        if (f) {
+          f.style.display = 'block';
+          f.innerHTML = '<div style="max-width:540px;margin:40px auto;background:#fff;border:2px solid #ef4444;border-radius:16px;padding:30px 24px;text-align:center;box-shadow:0 12px 30px rgba(15,23,42,0.1);">' +
+            '<div style="font-size:40px;margin-bottom:10px;">⛔</div>' +
+            '<h2 style="margin:0 0 10px;color:#b91c1c;font-size:20px;font-weight:900;">알림번호 열람 횟수 만료 (총 2회 소진)</h2>' +
+            '<p style="color:#334155;font-size:14px;line-height:1.65;margin:0 0 18px;">' + reasonText + '</p>' +
+            '<a href="/" style="display:inline-block;background:#0f172a;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:800;font-size:14px;">홈으로 돌아가기</a>' +
+            '</div>';
+        }
+        alert('⛔ [알림번호 열람 횟수 만료 (총 2회 소진)]\n\n' + reasonText);
+      };
 
-      if (code && code !== '4150' && code !== '5804') {
+      if (!code) {
+        showExpiredBlock('유효한 알림번호가 없습니다. 문자로 받으신 전용 링크로 다시 접속해 주세요.');
+        return;
+      }
+
+      const isMaster = (code === '4150' || code === '5804');
+
+      // 2회 열람 제한 카운트 (만능키 4150 / 5804 제외 — 서버+로컬 동시 검증)
+
+      if (!isMaster) {
 
         const usageKey = 'momkok_code_usage_' + code;
 
-        let usedCount = parseInt(localStorage.getItem(usageKey) || '0', 10);
+        let localUsed = parseInt(localStorage.getItem(usageKey) || '0', 10);
 
-        if (usedCount >= 2) {
+        if (localUsed >= 2) {
 
-          alert('⛔ [알림번호 열람 횟수 만료 (총 2회 소진)]\n\n해당 알림번호는 [자녀 2명(첫째+둘째) 총 2회 진단·열람 혜택]이 모두 소진되었습니다.\n\n(※ 이미 휴대폰에 저장해 두신 PDF 파일은 영구 보관됩니다.)');
+          showExpiredBlock('해당 알림번호(' + code + ')는 [자녀 2명(첫째+둘째) 총 2회 진단·열람 혜택]이 모두 소진되어 더 이상 열 수 없습니다.');
 
           return;
 
         }
 
-        usedCount += 1;
+        let serverRes = null;
 
-        localStorage.setItem(usageKey, usedCount.toString());
+        try {
+
+          const res = await fetch('/api/bank-webhook', {
+
+            method: 'POST',
+
+            headers: { 'Content-Type': 'application/json' },
+
+            body: JSON.stringify({ action: 'consume_code', code: code })
+
+          });
+
+          serverRes = await res.json().catch(() => null);
+
+        } catch (e) {}
+
+        if (serverRes && serverRes.expired) {
+
+          localStorage.setItem(usageKey, String(serverRes.usedCount || 2));
+
+          showExpiredBlock('해당 알림번호(' + code + ')는 이미 2회(첫째+둘째 자녀) 사용이 완료되어 더 이상 열 수 없습니다.');
+
+          return;
+
+        }
+
+        const usedCount = (serverRes && typeof serverRes.usedCount === 'number') ? serverRes.usedCount : (localUsed + 1);
+
+        localStorage.setItem(usageKey, String(usedCount));
 
       }
 
-      window.isMasterKeyActive = true;
-
       const is35 = (view === '35' || view === 'master');
+
+      window.isMasterKeyActive = isMaster;
+
+      window.unlockedTier = is35 ? 'master' : 'basic';
+
+      unlockedTier = window.unlockedTier;
+
+      if (typeof window.renderMomkokDirectReport === 'function') {
+
+        window.renderMomkokDirectReport(is35 ? 'master' : 'basic');
+
+      }
 
       const freeView = document.getElementById('tierViewFree');
 
@@ -5422,15 +5540,11 @@
 
       if (is35) {
 
-        window.unlockedTier = 'master';
-
         if (basicView) basicView.style.display = 'none';
 
         if (masterView) masterView.style.display = 'block';
 
       } else {
-
-        window.unlockedTier = 'basic';
 
         if (masterView) masterView.style.display = 'none';
 
