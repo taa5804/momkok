@@ -2774,6 +2774,53 @@
         <span>👨‍👩‍👧‍👦 <strong>다자녀 안심 혜택:</strong> 결제 1회로 첫째+둘째 자녀까지 총 2회 맞춤 PDF 영구 소장</span>
         <span style="color:#1e40af; font-weight:800;">※ 입금 확인 즉시 휴대폰 알림번호(4자리) 문자 발송</span>
       </div>
+      <div style="margin-top:14px; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; background:#ffffff;">
+        <div style="background:#f1f5f9; padding:10px 14px; font-size:13px; font-weight:900; color:#0f172a; border-bottom:1px solid #e2e8f0;">
+          📊 한눈에 비교하는 맘콕 정밀 진단 리포트 구성표
+        </div>
+        <table style="width:100%; border-collapse:collapse; font-size:12px; text-align:left;">
+          <thead>
+            <tr style="background:#f8fafc; color:#475569; border-bottom:1px solid #e2e8f0;">
+              <th style="padding:9px 12px; font-weight:800;">핵심 분석 항목</th>
+              <th style="padding:9px 10px; text-align:center; font-weight:800;">0원 맛보기 (5장)</th>
+              <th style="padding:9px 10px; text-align:center; font-weight:800; color:#1d4ed8;">49,000원 (20장)</th>
+              <th style="padding:9px 10px; text-align:center; font-weight:800; color:#b45309;">99,000원 (35장)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:8px 12px; font-weight:700; color:#1e293b;">선천 기질·학교 난이도·목표대학 쓴소리</td>
+              <td style="padding:8px 10px; text-align:center;">요약 공개</td>
+              <td style="padding:8px 10px; text-align:center; font-weight:800; color:#1d4ed8;">✓ 전체 수록</td>
+              <td style="padding:8px 10px; text-align:center; font-weight:800; color:#b45309;">✓ 전체 수록</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:8px 12px; font-weight:700; color:#1e293b;">대교협 70%컷 상향·적정·안정 대학 실명</td>
+              <td style="padding:8px 10px; text-align:center; color:#94a3b8;">블러 잠금</td>
+              <td style="padding:8px 10px; text-align:center; font-weight:800; color:#1d4ed8;">✓ 전체 수록</td>
+              <td style="padding:8px 10px; text-align:center; font-weight:800; color:#b45309;">✓ 전체 수록</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:8px 12px; font-weight:700; color:#1e293b;">국·영·수·탐 과목별 처방 &amp; 주간 루틴표</td>
+              <td style="padding:8px 10px; text-align:center; color:#94a3b8;">미포함</td>
+              <td style="padding:8px 10px; text-align:center; font-weight:800; color:#1d4ed8;">✓ 전체 수록</td>
+              <td style="padding:8px 10px; text-align:center; font-weight:800; color:#b45309;">✓ 전체 수록</td>
+            </tr>
+            <tr style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:8px 12px; font-weight:700; color:#1e293b;">수시 6장 원서조합 · 생기부 세특 초안 3~5편</td>
+              <td style="padding:8px 10px; text-align:center; color:#94a3b8;">미포함</td>
+              <td style="padding:8px 10px; text-align:center; color:#94a3b8;">미포함</td>
+              <td style="padding:8px 10px; text-align:center; font-weight:900; color:#b45309;">★ VIP 전용</td>
+            </tr>
+            <tr>
+              <td style="padding:8px 12px; font-weight:700; color:#1e293b;">구술·압박면접 10문10답 · 학원비 다이어트</td>
+              <td style="padding:8px 10px; text-align:center; color:#94a3b8;">미포함</td>
+              <td style="padding:8px 10px; text-align:center; color:#94a3b8;">미포함</td>
+              <td style="padding:8px 10px; text-align:center; font-weight:900; color:#b45309;">★ VIP 전용</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     `;
 
     const isUnlocked = Boolean(window.isMasterKeyActive || (typeof window.isTierUnlocked === 'function' && window.isTierUnlocked(tier)));
@@ -2919,15 +2966,15 @@
     const btnMaster = document.getElementById('btnTierMaster');
     if (btnFree) {
       btnFree.classList.toggle('active', tier === 'free');
-      btnFree.innerHTML = '🎁 0원 맛보기 독립진단실 (5장)';
+      btnFree.innerHTML = '🎁 0원 맛보기 (5장)';
     }
     if (btnBasic) {
       btnBasic.classList.toggle('active', tier === 'basic');
-      btnBasic.innerHTML = '🔑 49,000원 기본형 독립진단실 (20장)';
+      btnBasic.innerHTML = '🔑 49,000원 기본형 (20장)';
     }
     if (btnMaster) {
       btnMaster.classList.toggle('active', tier === 'master');
-      btnMaster.innerHTML = '👑 99,000원 마스터팩 독립진단실 (35장)';
+      btnMaster.innerHTML = '👑 99,000원 마스터팩 (35장)';
     }
 
     document.querySelectorAll('.top-tier-nav .tier-nav-item').forEach(a => {
