@@ -711,8 +711,8 @@
   function getTrackMode(gradeVal) {
     if (!gradeVal) return 'GUIDE';
     if (gradeVal.includes('대학') || gradeVal.includes('취업') || gradeVal.includes('진로')) return 'CAREER';
-    if (gradeVal.includes('고등학교 2학년') || gradeVal.includes('고등학교 3학년')) return 'ADMISSION';
-    return 'GUIDE'; // 중1, 중2, 중3, 고1
+    if (gradeVal.includes('고등학교')) return 'ADMISSION';
+    return 'GUIDE'; // 중1, 중2, 중3
   }
 
   function updateStepUI() {
@@ -1043,19 +1043,19 @@
         <div class="field-box" style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:12px;">
           <label style="color:#0f172a; font-size:13.5px;">1. 진단 대상 선택 (중학교 · 고등학교 · 대학/취업/진로)</label>
           <div id="mkGradeBtnGrid">
-            <div style="font-size:11px; font-weight:800; color:#0f766e; margin:4px 0;">🌱 [학습습관 · 과목별 지도 방향 · 진로탐색 중심 구간]</div>
-            <div class="choice-grid col-4" style="margin-bottom:8px;">
+            <div style="font-size:11px; font-weight:800; color:#0f766e; margin:4px 0;">🌱 [중학교 (중1·중2·중3) — 공부 방향 · 학습습관 중심 구간]</div>
+            <div class="choice-grid col-3" style="margin-bottom:8px;">
               <div class="choice-btn" onclick="selectMomkokGradeBtn(this, '중학교 1학년')">중1</div>
               <div class="choice-btn" onclick="selectMomkokGradeBtn(this, '중학교 2학년')">중2</div>
               <div class="choice-btn" onclick="selectMomkokGradeBtn(this, '중학교 3학년')">중3</div>
-              <div class="choice-btn" onclick="selectMomkokGradeBtn(this, '고등학교 1학년')">고1</div>
             </div>
-            <div style="font-size:11px; font-weight:800; color:#1d4ed8; margin-bottom:4px;">🎯 [작년도 입결 기반 실전 대학입시 · 수시/정시 합격 방향 구간]</div>
-            <div class="choice-grid col-2" style="margin-bottom:8px;">
+            <div style="font-size:11px; font-weight:800; color:#1d4ed8; margin-bottom:4px;">🎯 [고등학교 (고1·고2·고3·N수) — 대학 진학 · 입시 방향 구간]</div>
+            <div class="choice-grid col-3" style="margin-bottom:8px;">
+              <div class="choice-btn" onclick="selectMomkokGradeBtn(this, '고등학교 1학년')">고1 (진학 설계)</div>
               <div class="choice-btn" onclick="selectMomkokGradeBtn(this, '고등학교 2학년')">고2 (입시 실전)</div>
               <div class="choice-btn" onclick="selectMomkokGradeBtn(this, '고등학교 3학년 · N수')">고3 · N수 (대입 결전)</div>
             </div>
-            <div style="font-size:11px; font-weight:800; color:#7c3aed; margin-bottom:4px;">💼 [전공 · 학벌 · 스펙 맞춤형 산업분야 &amp; 취업 방향 구간]</div>
+            <div style="font-size:11px; font-weight:800; color:#7c3aed; margin-bottom:4px;">💼 [대학 · 취업 · 진로 — 전공 길 + 기질·성향 실전 길 동시 제시]</div>
             <div>
               <div class="choice-btn" onclick="selectMomkokGradeBtn(this, '🎓 대학 · 취업 · 진로 가이드')" style="padding:11px; font-size:13px; border-width:1.5px;">🎓 대학 · 취업 · 진로 가이드 (대학생·취준생·이직 통합)</div>
             </div>
@@ -1149,17 +1149,17 @@
 
         <!-- 대상별 현재 가장 답답한 고민 1순위 -->
         <div class="field-box" id="mkWorryStudentBox">
-          <label>1. [중1~고1] 현재 가장 답답한 학습·지도 고민 1순위</label>
+          <label>1. [중학교 · 중1~중3] 현재 가장 답답한 공부 방향 · 학습 고민 1순위</label>
           <select id="diagWorryGuide" class="select-ctrl">
             <option value="학원은 다니는데 혼자 공부하는 습관이 전혀 안 잡혀 있음" selected>학원은 다니는데 스스로 복습하는 자기주도 습관이 안 잡힘</option>
             <option value="중학교 점수는 괜찮은데 고등학교 가면 성적이 떨어질까 봐 불안함">중학교 점수는 A/B인데 고등학교 가서 내신이 무너질까 봐 걱정됨</option>
             <option value="좋아하는 과목만 하고 싫어하는 과목(수학/영어/국어)을 포기하려 함">특정 과목 편식이 심하고 싫어하는 과목을 회피함</option>
-            <option value="꿈이나 목표 진로가 없어서 왜 공부해야 하는지 동기가 없음">목표 대학이나 진로 적성이 없어 공부 동기부여가 전혀 안 됨</option>
+            <option value="꿈이나 목표 진로가 없어서 왜 공부해야 하는지 동기가 없음">목표 진로나 적성이 없어 공부 동기부여가 전혀 안 됨</option>
           </select>
         </div>
 
         <div class="field-box" id="mkWorryAdmissionBox" style="display:none;">
-          <label>1. [고2~고3] 현재 가장 시급한 대입 고민 1순위</label>
+          <label>1. [고등학교 · 고1~고3] 현재 가장 시급한 대학 진학 · 입시 고민 1순위</label>
           <select id="diagWorryAdmission" class="select-ctrl">
             <option value="현재 내신과 모의고사 성적으로 수시(교과·학종)와 정시 중 무엇이 유리한지 모르겠음" selected>현재 성적으로 수시(교과·학종) vs 정시 중 어디에 집중할지 결정이 급함</option>
             <option value="목표 대학은 높은데 현재 성적이 부족해 실제 갈 수 있는 대학 수준이 궁금함">희망 대학은 높은데 실제 작년도 입결 기준 합격 가능 대학이 궁금함</option>
@@ -1533,8 +1533,8 @@
     const isCareer = (d.mode === 'CAREER');
     const isAdmission = (d.mode === 'ADMISSION');
     const modeBadge = isCareer
-      ? '🎓 대학·취업·진로 맞춤 진단 (5장 맛보기)'
-      : (isAdmission ? '🎯 고2·고3 실전 대입 쓴소리 진단 (5장 맛보기)' : '🌱 중1~고1 학습습관·지도방향 진단 (5장 맛보기)');
+      ? '🎓 대학·취업·진로 맞춤 진단 (전공 + 기질 실전 길 · 5장 맛보기)'
+      : (isAdmission ? '🎯 고1~고3 대학 진학·입시 방향 진단 (5장 맛보기)' : '🌱 중1~중3 공부 방향·학습습관 진단 (5장 맛보기)');
 
     const headerTitle = isCareer
       ? `${d.sido} ${d.school} [${d.majorDetail}] ${d.gender} 진로·취업 냉정 판정서 (무료 5장)`
@@ -1609,7 +1609,7 @@
       <div style="background:#ffffff; border:1px solid #fecdd3; padding:12px 14px; border-radius:8px;">
         <strong>📌 [작년도 대교협(어디가) 70% 컷 기준 현재 성적으로 갈 수 있는 실제 대학 수준]</strong><br>
         • <span style="color:#dc2626; font-weight:800;">현재 환산 ${admEval.realGrade}등급의 냉정한 실제 대학 수준:</span> <strong>${admEval.actualUnivTier}</strong><br>
-        • <span style="color:#1d4ed8; font-weight:800;">시기별 핵심 방향(${d.grade}):</span> ${d.mode === 'GUIDE' ? '지금은 무리한 선행보다 고등학교 진학 시 내신 1~2등급을 지키는 자기주도 복습 루틴과 취약과목(' + d.hateSubj + ') 교정이 최우선입니다!' : '수시(학생부교과·종합)와 정시 유불리를 즉시 확정하고, 수능 최저학력기준 충족 여부를 최우선으로 점검해야 합니다!'}
+        • <span style="color:#1d4ed8; font-weight:800;">시기별 핵심 방향(${d.grade}):</span> ${d.mode === 'GUIDE' ? '중학교 시기에는 무리한 선행보다 고등학교 진학 후 내신 1~2등급을 지키는 자기주도 공부 방향과 취약과목(' + d.hateSubj + ') 교정이 최우선입니다!' : '고등학교 시기에는 수시(학생부교과·종합)와 정시 유불리·목표 대학 라인을 조기에 설정하고, 수능 최저학력기준과 선택과목을 점검해야 합니다!'}
       </div>
     `;
 
@@ -1640,7 +1640,7 @@
       </div>
     ` : `
       <p style="margin-bottom:10px;">
-        현재 학생이 가장 좋아하는 과목인 <strong>[${d.favSubj}]</strong>의 강점을 살리면서, 성적을 갉아먹는 주범인 <strong>[${d.hateSubj}]</strong> 과목의 학습법을 전면 교체해야 현재의 <strong>[${admEval.realGrade}등급]</strong> 벽을 뚫고 목표 대학인 <strong>[${d.goalUni}]</strong> 권역으로 진입할 수 있습니다. 특히 ${d.mode === 'GUIDE' ? '중1~고1 시기에는 학원 수업 시간보다 혼자 문제를 풀고 오답을 정리하는 순수 자기주도 시간을 하루 최소 2시간 30분 이상 확보하는 지도 방향이 핵심입니다.' : '고2~고3 입시에서는 작년도 대교협 70% 컷 기준 상향 2곳·적정 2곳·안정 2곳의 전략적 원서 배치가 합불을 결정합니다.'}
+        현재 학생이 가장 좋아하는 과목인 <strong>[${d.favSubj}]</strong>의 강점을 살리면서, 성적을 갉아먹는 주범인 <strong>[${d.hateSubj}]</strong> 과목의 학습법을 전면 교체해야 현재의 <strong>[${admEval.realGrade}등급]</strong> 벽을 뚫고 목표(${d.goalUni})로 도약할 수 있습니다. 특히 ${d.mode === 'GUIDE' ? '중학교(중1~중3) 시기에는 학원 수업 시간보다 혼자 문제를 풀고 오답을 정리하는 순수 자기주도 공부 방향을 하루 2시간 이상 잡는 것이 핵심입니다.' : '고등학교(고1~고3) 시기에는 작년도 대교협 70% 컷 기준 상향 2곳·적정 2곳·안정 2곳의 전략적 대학 방향 설정이 합불을 결정합니다.'}
       </p>
       <div style="position:relative; border:1.5px dashed #93c5fd; border-radius:10px; padding:14px; background:#ffffff; overflow:hidden;">
         <div style="filter:blur(4.5px); user-select:none; opacity:0.65;">
@@ -1659,7 +1659,7 @@
       4, 5, '#1d4ed8', '#eff6ff', '#93c5fd',
       isCareer
         ? `내 전공·기질 맞춤 유망 산업 분야 TOP 3 및 추천 기업군 (핵심 일부 공개)`
-        : `${d.mode === 'GUIDE' ? '중1~고1 과목별 맞춤 지도 방향' : '고2~고3 수시·정시 추천 대학·학과'} 및 성적 역전 로드맵 (핵심 일부 공개)`,
+        : `${d.mode === 'GUIDE' ? '중학교(중1~중3) 과목별 공부 방향·자기주도 루틴' : '고등학교(고1~고3) 수시·정시 추천 대학 방향'} 및 성적 역전 로드맵 (핵심 일부 공개)`,
       '하이라이트 잠금 · 유료 전체공개',
       page4Body
     );
@@ -1965,15 +1965,27 @@
       });
 
       pages.push({
-        title: `기질(${d.blood}·${d.energy}) & 강점(${d.favSubj}) 기반 미래 유망 진로 TOP 4 (대학 전공 + 기술·실전 진로)`,
-        tag: '기질·미래진로 매칭',
-        body: `
-          <p><strong>[대학이 전부가 아닌 기질 중심 진로 설계]</strong> 학생의 선천 기질(<strong>${d.blood}·${d.energy}</strong>)과 선호 과목(<strong>${d.favSubj}</strong>)을 분석한 결과입니다. 대학 진학뿐만 아니라 <strong>전문기술 자격·폴리텍·조기취업·사업역량</strong>까지 열어두고 학생의 기질이 가장 빛나는 미래 진로를 함께 제시합니다.</p>
+        title: d.mode === 'GUIDE'
+          ? `기질(${d.blood}·${d.energy}) & 강점(${d.favSubj}) 기반 중학교 공부 방향 & 고교 진학 적성 가이드`
+          : `기질(${d.blood}·${d.energy}) & 강점(${d.favSubj}) 기반 대학 진학 · 미래 진로 방향 TOP 4`,
+        tag: d.mode === 'GUIDE' ? '중등 공부·적성 방향' : '기질·진학·미래진로',
+        body: d.mode === 'GUIDE' ? `
+          <p><strong>[중학교 시기의 진짜 핵심 — 공부 방향 & 기초 체력 확립]</strong> 중학교 시절에는 성급하게 한 가지 직업이나 대학에만 가두기보다, 학생의 선천 기질(<strong>${d.blood}·${d.energy}</strong>)에 맞는 <strong>자기주도 공부법과 강점(${d.favSubj})·약점(${d.hateSubj}) 관리 방향</strong>을 몸에 익히는 것이 고등학교 입학 후 1~2등급 도약의 결정적 열쇠입니다.</p>
           <table class="db-table" style="background:#fff; margin:10px 0;">
-            <thead><tr><th>구분</th><th>기질 맞춤 미래 진로 · 계열</th><th>적합도 및 실제 커리어 전망</th></tr></thead>
+            <thead><tr><th>구분</th><th>기질 맞춤 공부·고교 진학 방향</th><th>중학교 지금 당장 잡아야 할 핵심 습관</th></tr></thead>
             <tbody>
-              <tr><td><strong>진학 1순위 (97%)</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' || d.favSubj === '코딩·정보·예체능' ? '첨단 공학 · AI소프트웨어 · 반도체 · 데이터사이언스' : '경영·경제 · 금융데이터 · 글로벌 비즈니스 · 공공행정'}</strong></td><td>본인의 강점 과목을 살려 대기업·공기업 채용 문이 가장 넓은 주력 진로군</td></tr>
-              <tr><td><strong>진학 2순위 (92%)</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' ? '의약학 · 보건의료(간호·물리치료) · 바이오생명공학' : '미디어콘텐츠 · 심리상담 · 사범/교육 · 법무행정'}</strong></td><td>전문 면허·자격 기반 또는 특화 역량으로 AI 대체 위험이 낮은 안정적 전문직 트랙</td></tr>
+              <tr><td><strong>주력 강점 방향</strong></td><td><strong>${d.favSubj} 중심 심화 탐구 루틴 유지</strong></td><td>선호 과목의 흥미를 유지하면서 서술형·응용 문제 풀이 근거를 노트에 적는 습관 정착</td></tr>
+              <tr><td><strong>취약 과목 돌파</strong></td><td><strong>${d.hateSubj} 매일 35분 기초 단권화</strong></td><td>기피 과목을 공부 시작 첫머리에 고정 배치하여 고교 진학 전 '수포·영포·국포' 원천 차단</td></tr>
+              <tr><td><strong>고교 진학 적성</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' || d.favSubj === '코딩·정보·예체능' ? '이공·AI·특성화고/일반고 자연계열 친화' : '인문·상경·일반고/외국어·사회계열 친화'}</strong></td><td>기질(${d.blood}·${d.energy})에 맞춰 내신 경쟁력이 높은 고등학교 유형 및 선택 방향 탐색</td></tr>
+            </tbody>
+          </table>
+        ` : `
+          <p><strong>[대학 진학 방향 + 기질 기반 미래 실전 진로 동시 제시]</strong> 학생의 선천 기질(<strong>${d.blood}·${d.energy}</strong>)과 선호 과목(<strong>${d.favSubj}</strong>)을 분석한 결과입니다. 목표 대학 진학 방향과 함께 <strong>전문기술 자격·폴리텍·실무 직무</strong>까지 열어두고 학생의 기질이 가장 빛나는 미래 진로를 함께 제시합니다.</p>
+          <table class="db-table" style="background:#fff; margin:10px 0;">
+            <thead><tr><th>구분</th><th>기질 맞춤 대학 진학 · 미래 진로 방향</th><th>적합도 및 실제 커리어 전망</th></tr></thead>
+            <tbody>
+              <tr><td><strong>대학 진학 1순위 (97%)</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' || d.favSubj === '코딩·정보·예체능' ? '첨단 공학 · AI소프트웨어 · 반도체 · 데이터사이언스' : '경영·경제 · 금융데이터 · 글로벌 비즈니스 · 공공행정'}</strong></td><td>본인의 강점 과목을 살려 대기업·공기업 채용 문이 가장 넓은 주력 진로군</td></tr>
+              <tr><td><strong>대학 진학 2순위 (92%)</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' ? '의약학 · 보건의료(간호·물리치료) · 바이오생명공학' : '미디어콘텐츠 · 심리상담 · 사범/교육 · 법무행정'}</strong></td><td>전문 면허·자격 기반 또는 특화 역량으로 AI 대체 위험이 낮은 안정적 전문직 트랙</td></tr>
               <tr><td><strong>실전 기술·취업 트랙 (95%)</strong></td><td><strong>국가기술자격 · 폴리텍/특성화 실무 (${d.energy.includes('내향') ? '전기·설비·품질QA·IT보안' : '생산기술·공정운영·산업안전·모빌리티'})</strong></td><td>대학 간판·전공과 무관하게 현장 기술·자격증으로 현대차·기아·삼성 등 대기업 생산·기술직이나 공기업으로 직행하는 고수익 실전 경로</td></tr>
               <tr><td><strong>융합·창업 트랙 (89%)</strong></td><td><strong>자유전공학부(무전공) · ${d.energy.includes('외향') ? '유통·영업·창업 비즈니스' : '1인 전문기술·데이터 특화'}</strong></td><td>틀에 얽매이지 않고 적성을 탐색하며 본인만의 전문 무기를 구축하는 전략적 통로</td></tr>
             </tbody>
