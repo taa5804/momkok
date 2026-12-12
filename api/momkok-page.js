@@ -233,8 +233,8 @@ function handleUnivPage(req, res) {
     { name: "전자전기 / 반도체공학과", cat: "첨단공학", susi: tier.susiCut, jungsi: tier.jungsiCut, target: "미적분·물리학Ⅱ 이수 및 반도체 공정 탐구" }
   ];
 
-  const title = `${u.name} 수시 등급컷 · 정시 백분위 · 학과별 입결 · 등록금 빅데이터 총람 | 알라딘 맘콕`;
-  const desc = `🔬 [AI 엔지니어 입시 빅데이터 분석] ${u.name}(${u.sido} ${u.sigun || ""}) 대교협 어디가 70%컷 기준 작년도 학과별 수시 등급컷(${tier.susiCut}), 정시 백분위(${tier.jungsiCut}), 등록금(${tier.tuition}) 및 고교학점제 유망 전공 합격 전략을 확인하세요.`;
+  const title = fitMomTitle(`${u.name} 수시·정시 입결`, "알라딘 맘콕", 40);
+  const desc = fitMomText(`${u.name}(${u.sido}) 수시 70%컷 ${tier.susiCut}, 정시 백분위 ${tier.jungsiCut}, 학과별 등급컷·등록금 정보.`, 80);
   const canonical = `${SITE_ORIGIN}/univ-info/${enc(u.sido || sido)}/${enc(u.name)}`;
 
   const sameSidoUnivs = allUnivs.filter((x) => x.sido === (u.sido || sido) && x.name !== u.name).slice(0, 12);
@@ -499,8 +499,8 @@ function handleHighschoolPage(req, res) {
   const isSpecial = /과학|외국어|국제|영재|하나고|상산고|민족사관|포항제철|광양제철|인천하늘|인천포스코|용인한국외|현대청운|북일고|충남삼성|김천고/.test(school);
   const schoolType = isSpecial ? "특목고·자사고·명문 선발고" : "일반계 고등학교 (고교학점제 중점)";
 
-  const title = `${school} (${regObj.sido}) 대입 수시·정시 진학 설계 · 내신 등급별 목표대학 · 고교학점제 선택과목 빅데이터 | 알라딘 맘콕`;
-  const desc = `🔬 [AI 엔지니어 입시 빅데이터 분석] ${regObj.sido} ${school}(${schoolType}) 재학생·예비고1 학부모를 위한 내신 등급대별 지원 가능 대학교 라인, 2028 고교학점제 필수 선택과목 설계, 학생부종합전형 세특 전략을 확인하세요.`;
+  const title = fitMomTitle(`${school} 대입 진학·내신`, "알라딘 맘콕", 40);
+  const desc = fitMomText(`${regObj.sido} ${school}(${schoolType}) 내신 등급별 목표대학, 고교학점제 선택과목·세특 로드맵 안내.`, 80);
   const canonical = `${SITE_ORIGIN}/highschool-info/${enc(regObj.sido)}/${enc(school)}`;
   const siblingSchools = regObj.schools.filter((s) => s !== school).slice(0, 16);
   const allUnivs = loadUnivs();
@@ -612,8 +612,8 @@ function handleMajorPage(req, res) {
   }
   const allUnivs = loadUnivs();
 
-  const title = `${mInfo.name} 대학 순위 · 수시 등급컷 · 고교학점제 선택과목 · 세특 · 취업 연봉 빅데이터 | 알라딘 맘콕`;
-  const desc = `🔬 [AI 엔지니어 입시 빅데이터 분석] 전국 대학교 ${mInfo.name} 수시 70% 등급컷·정시 백분위 비교, 고교학점제 필수 권장과목(${mInfo.subjects}), 학종 생기부 세특 주제 및 졸업 후 대기업 초봉 빅데이터 총람.`;
+  const title = fitMomTitle(`${mInfo.name} 대학 순위·등급컷`, "알라딘 맘콕", 40);
+  const desc = fitMomText(`전국 ${mInfo.name} 수시·정시 입결 비교, 선택과목(${mInfo.subjects}) 및 진로(${mInfo.career}) 안내.`, 80);
   const canonical = `${SITE_ORIGIN}/major-info/${enc(mInfo.name)}`;
 
   return res.status(200).send(`<!DOCTYPE html>
@@ -712,8 +712,8 @@ function handleJobPage(req, res) {
     return res.status(404).send("존재하지 않는 기업입니다.");
   }
 
-  const title = `${j.name} 초봉 · 평균연봉 · 채용 직무 · 합격 스펙 · 유망 대학학과 빅데이터 | 알라딘 맘콕`;
-  const desc = `🔬 [AI 엔지니어 채용 빅데이터 분석] ${j.name}(${j.category} · ${j.subCategory || ""}) 대졸 신입 초봉(${j.startPay}), 평균 연봉(${j.avgPay}), 핵심 채용 직무(${(j.jobs || []).join(", ")}), 합격 스펙 커트라인 정보를 확인하세요.`;
+  const title = fitMomTitle(`${j.name} 연봉·채용 스펙`, "알라딘 맘콕", 40);
+  const desc = fitMomText(`${j.name}(${j.category}) 신입 초봉 ${j.startPay}, 평균 연봉 ${j.avgPay}, 채용 직무·추천 학과 안내.`, 80);
   const canonical = `${SITE_ORIGIN}/job-info/${enc(j.category || cat)}/${enc(j.name)}`;
   const sameCatJobs = allJobs.filter((x) => x.category === (j.category || cat) && x.name !== j.name).slice(0, 12);
 
@@ -800,8 +800,8 @@ function handleCareerRegionPage(req, res) {
   const regSchools = (HIGHSCHOOL_REGIONS.find((r) => r.sido.includes(shortSido)) || HIGHSCHOOL_REGIONS[0]).schools;
   const allUnivs = loadUnivs();
 
-  const title = `${loc} 고등학교 내신·고교학점제 설계 & 전국 442개 대학교·전공 입결 빅데이터 | 알라딘 맘콕`;
-  const desc = `🔬 [AI 엔지니어 입시 빅데이터 분석] ${loc} 학부모·학생을 위한 고등학교 진학 설계, 전국 442개 대학교 학과별 수시 등급컷·정시 백분위, 고교학점제 선택과목 및 AI 적성 진로진단 포털.`;
+  const title = fitMomTitle(`${loc} 고교 진학·대학 입결`, "알라딘 맘콕", 40);
+  const desc = fitMomText(`${loc} 고등학교 내신·고교학점제 설계 및 전국 442개 대학 학과별 수시·정시 등급컷 안내.`, 80);
   const canonical = `${SITE_ORIGIN}/career-search/${[region, city, place].map(enc).join("/")}`;
 
   return res.status(200).send(`<!DOCTYPE html>
