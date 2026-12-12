@@ -7,4 +7,10 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 
+User-agent: Daumoa
+Allow: /
+
+User-agent: Daum
+Allow: /
+
 Sitemap: https://www.momkok.co.kr/sitemap.xml
