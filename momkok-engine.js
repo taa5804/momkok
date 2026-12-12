@@ -326,7 +326,8 @@
   // --------------------------------------------------------------------------
   // 4. 대학 · 취업 · 진로(CAREER) 전년도 기업 채용 커트라인 기반 스펙 냉정 판정 & 쓴소리 엔진
   // --------------------------------------------------------------------------
-  function evaluateCareerReality(univName, majorField, majorDetail, gpa, certStr, langScore, targetGoal, bottleneck, energy, blood, style) {
+  function evaluateCareerReality(univName, majorField, majorDetail, gpa, certStr, langScore, targetGoal, bottleneck, energy, blood, style, careerTrackPref) {
+    const trackPref = careerTrackPref || 'both';
     const u = univName || '일반 4년제 대학교';
     const rawDetail = (majorDetail || '').trim();
     const rawField = (majorField || '').trim();
@@ -430,7 +431,67 @@
     let avoidRoles = '';
 
     const isIntrovert = energy.includes('내향');
-    if (isRailway) {
+    const getTempPath = () => {
+      if (blood === 'RH- 형') return {
+        archetype: '독립 전문가 · 특수기술 장인형',
+        pivotIndustry: '특수설비·정밀 엔지니어링 · 보안/IT 특화 · 1인 전문 프리랜서·창업',
+        pivotRole: '독립 전문기술직(특수설비·보안·정밀분석) · 1인 전문가',
+        reason: '타인 간섭이 적은 독립 영역에서 한 분야를 깊게 파고들 때 타의 추종을 불허하는 몰입 에너지를 발휘합니다.'
+      };
+      if (blood === 'O형') return isIntrovert ? {
+        archetype: '실전 목표달성 · 정밀 승부사형',
+        pivotIndustry: '대기업·중견기업 품질보증(QA/QC) · 설비보전 · 공기업 NCS 행정/기술직',
+        pivotRole: '대기업 품질관리(QA/QC) · 설비보전 엔지니어 · 공기업 안전행정',
+        reason: '목표 수치와 성과 기준이 분명할 때 강한 승부욕과 집중력으로 단기간에 실력을 끌어올리는 기질입니다.'
+      } : {
+        archetype: '현장 돌파 · 추진 리더형',
+        pivotIndustry: '10대 제조 대기업 생산기술·공정운영 · B2B 기술/법인영업 · 물류/산업안전(EHS) · 사업/점포 운영',
+        pivotRole: '대기업 생산공정·현장운영 리더 · B2B 영업관리 · 산업안전(EHS)',
+        reason: '현장과 사람을 직접 움직이며 결과를 만들어내는 환경에서 가장 큰 성취감과 고연봉을 거머쥐는 추진형 기질입니다.'
+      };
+      if (blood === 'A형') return isIntrovert ? {
+        archetype: '원칙 준수 · 정밀 품질·관리형',
+        pivotIndustry: '대기업 품질검사(QA) · 재무/회계·감사 · 공기업 일반행정 · 정밀 설비/데이터 관리',
+        pivotRole: '품질검사(QA)·규정감사(컴플라이언스) · 공기업 행정 · 정밀설비 점검',
+        reason: '매뉴얼과 안전·품질 기준을 한 치의 오차 없이 지켜내는 성실성과 꼼꼼함이 조직에서 최고 신뢰를 얻는 기질입니다.'
+      } : {
+        archetype: '체계 소통 · 공정·인사 조율형',
+        pivotIndustry: '제조·유통 기업 생산관리(스케줄링)·인사(HRD)·총무 · 공공기관 대민/협력 관리',
+        pivotRole: '생산관리·구매물류(SCM) 조율 · 인사노무·총무 · 공공기관 협력 담당',
+        reason: '규칙을 지키면서도 원만한 대인 소통으로 팀과 현장의 갈등을 조율하는 데 탁월한 기질입니다.'
+      };
+      if (blood === 'B형') return isIntrovert ? {
+        archetype: '고몰입 실무 · 기술·콘텐츠 장인형',
+        pivotIndustry: '폴리텍·국가기술(전기·설비·CAD·IT) 특화 엔지니어링 · 콘텐츠/영상 제작 · 전문 기술직',
+        pivotRole: '특화 국가기술(전기·설비·CAD) 실무 전문가 · 디지털 콘텐츠 기획',
+        reason: '관심이 꽂힌 기술 분야에서는 남들보다 3배 빠른 흡수력과 독창적인 해결력을 발휘하는 장인 기질입니다.'
+      } : {
+        archetype: '직관 개척 · 마케팅·사업개발형',
+        pivotIndustry: '브랜드 마케팅·영업 개척 · 유통/프랜차이즈/점포 운영 · 현장 프로젝트 총괄',
+        pivotRole: 'B2B 신규 거래처 개척 영업 · 브랜드/상품 기획 · 독립 사업 운영',
+        reason: '틀에 박힌 반복 사무보다 변화가 빠르고 주도적으로 판을 여는 현장에서 에너지가 폭발하는 기질입니다.'
+      };
+      // AB형
+      return {
+        archetype: '냉철 분석 · 시스템 전략가형',
+        pivotIndustry: '공정 효율화·데이터 분석 · 구매·물류(SCM) · 금융 심사/리스크 · 기술기획',
+        pivotRole: '데이터/공정 효율화 분석 · 구매물류(SCM) 전략 · 리스크 심사',
+        reason: '감정에 휘둘리지 않고 구조적 비효율을 짚어내 시스템으로 해결하는 이성적 전략가 기질입니다.'
+      };
+    };
+    const temperamentGuide = getTempPath();
+
+    if (trackPref === 'pivot') {
+      topIndustries = [
+        { rank: '1순위 실전 분야', name: '10대 제조 대기업(현대차·기아·삼성·SK·LG·포스코) 생산·설비·품질·안전관리(EHS)', outlook: '초봉 5,000~7,000만 원대(성과급 포함) / 비전공·자격증 우대', matchReason: `대한민국 4년제 대졸자의 52%+가 전공 무관 취업! 학과 간판 대신 국가기술자격·성실성·면접 태도로 정면 돌파하는 최고 연봉 트랙` },
+        { rank: '2순위 실전 분야', name: '폴리텍·국비 기술과정(6개월) 연계 우량 중견 제조·모빌리티·방산·소부장 현장/기술직', outlook: '초봉 4,000~5,200만 원 / 지게차·전기·설비보전·위험물 자격 즉시 활용', matchReason: `[${m}] 전공과 무관하게 실무 기술 자격 1~2개만 추가하면 서류·면접 합격률이 3배 이상 수직 상승하는 알짜 경로` },
+        { rank: '3순위 실전 분야', name: '블라인드 공기업·공공기관(한전·건보·철도 등) NCS 일반행정·안전·시설직', outlook: '초봉 4,200~5,500만 원 / 학벌·전공 완전 블라인드', matchReason: `전공을 보지 않는 블라인드 서류·필기 전형이므로 [컴활1급·한국사1급·어학] + NCS로 역전 가능` }
+      ];
+      bestRoles = isIntrovert
+        ? ['대기업·중견기업 품질관리(QA/QC) · 설비보전 · 산업안전(EHS)', '국가기술자격(전기·위험물·설비·지게차) 기반 공정·물류 운영직', '블라인드 공기업 NCS 일반행정 · 안전·시설 점검 담당']
+        : ['10대 제조 대기업 생산기술 · 공정운영 · 생산직 정규직', '대기업·물류센터 현장안전·물류장비(지게차) 운영 관리 매니저', '공기업·공공기관 대민 행정 · 현장 감독·안전관리 직무'];
+      avoidRoles = '전공 간판에만 매달려 취업 기간을 1년 이상 끌거나, 실적 압박만 심한 무자격 대면 영업직';
+    } else if (isRailway) {
       topIndustries = [
         { rank: '1순위 유망 분야', name: '한국철도공사(코레일) · SR · 전국 도시철도(서울·광주·부산·대구교통공사)', outlook: '초봉 4,200~5,200만 원 / 정년 보장 공기업 최상위 안정성', matchReason: `[${m}] 전공과 제2종 전기차량 운전면허·철도관제자격증·철도관련 기사 취득 시 공기업 NCS 서류·면접에서 압도적 우위` },
         { rank: '2순위 유망 분야', name: '철도차량 제작·신호제어 대기업 및 중견기업 (현대로템·우진산전·LS일렉트릭·다원시스)', outlook: '초봉 4,500~5,800만 원 / 글로벌 철도·GTX·해외 수주 확대', matchReason: `철도 차량·신호·운행 메커니즘 이해도를 바탕으로 제작·시험운전·유지보수 엔지니어/운영 직무 진입 가능` },
@@ -499,6 +560,15 @@
       }
     }
 
+    const pivotPlanB = {
+      title: '🔀 [플랜 B: 전공 무관 고수익 실전 전환 루트] 대졸자 52% 이상이 선택하는 현실 돌파 경로',
+      items: [
+        '• <strong>대기업 생산·설비·품질·안전(EHS) 직군:</strong> 현대차·기아·삼성·SK·LG 등 제조 대기업 생산직·품질·안전관리는 학과 제한이 없거나 완화되어 있으며 초봉·복지가 최상위권입니다.',
+        '• <strong>폴리텍 6개월 기술반 + 국가기술자격 전환:</strong> 지게차운전기능사·전기기능사/기사·위험물·산업안전·설비보전 자격을 취득하면 전공과 무관하게 현장·기술직 취업 문이 3배 넓어집니다.',
+        '• <strong>블라인드 공기업 NCS 트랙:</strong> 공기업·공공기관은 전공을 보지 않고 [컴활1급 + 한국사1급 + 토익 + NCS] 점수로만 선발하므로 비전공자 역전이 가장 확실합니다.'
+      ]
+    };
+
     return {
       univTierLabel,
       totalSpecScore,
@@ -511,6 +581,9 @@
       topIndustries,
       bestRoles,
       avoidRoles,
+      trackPref,
+      temperamentGuide,
+      pivotPlanB,
       isStem,
       isRailway,
       isMedicalLic,
@@ -1228,11 +1301,17 @@
 
           <div class="field-box">
             <label>8. 희망 취업 목표 기업 수준 (실제 스펙과 비교해 쓴소리 판정)</label>
-            <select id="diagCareerGoal" class="select-ctrl">
+            <select id="diagCareerGoal" class="select-ctrl" style="margin-bottom:6px;">
               <option value="삼성·현대·SK·LG 등 10대 대기업 · 금융권" selected>🏢 삼성·현대차·SK·LG·포스코 등 10대 대기업 · 제1금융권</option>
               <option value="메이저 공기업 · 공공기관 (한전·건보·철도 등)">🏛️ 메이저 공기업 · 공공기관 (한국전력·건보·철도공사·지역인재)</option>
               <option value="우량 상장 중견기업 · 외국계 기업 · 강소기업">🚀 우량 상장 중견기업 · 글로벌 외국계 · 기술 강소기업</option>
               <option value="전문직 · 공무원 · 기술직 · 워라밸 정규직">🛡️ 전문 면허직 · 공무원 · 교직 · 안정적 정규직</option>
+            </select>
+            <label style="margin-top:6px;">8-1. 취업 희망 방향 (전공 직진 vs 전공 무관 실전 취업)</label>
+            <select id="diagCareerTrackPref" class="select-ctrl">
+              <option value="both" selected>⚖️ 전공 살리기 + 전공 무관 실전 루트(생산·기술·공기업) 함께 비교 (권장)</option>
+              <option value="pivot">🔧 전공 무관 실전 취업 (대기업 생산직·폴리텍 기술·자격증·블라인드 공기업)</option>
+              <option value="major">🎓 전공 직결 취업 (학과 전공을 직접 살리는 직무 위주)</option>
             </select>
           </div>
         </div>
@@ -1409,6 +1488,7 @@
     const certCustom = val('diagCertCustom', '').trim();
     const certStr = certCustom ? `${certSelect} (${certCustom})` : certSelect;
     const careerGoal = val('diagCareerGoal', '삼성·현대·SK·LG 등 10대 대기업 · 금융권');
+    const careerTrackPref = val('diagCareerTrackPref', 'both');
     const bottleneck = val('diagCareerBottleneck', '직무 관련 인턴·실무 프로젝트 경험이 부족해 자소서 쓸 말이 없음');
     const avoidEnv = val('diagAvoidEnv', '실적 압박이 심한 대면 영업 및 잦은 회식·접대 문화');
     const salaryLoc = val('diagSalaryLoc', '수도권·전국 주요 거점 근무 가능 / 초봉 4,500만 원 이상 목표');
@@ -1427,7 +1507,7 @@
       schoolLevel, rank, goalUni, favSubj, hateSubj,
       testHabit, mockGap, reaction, masterFocus,
       majorField, majorDetail, gpa, langScore, certStr,
-      careerGoal, bottleneck, avoidEnv, salaryLoc, careerMasterFocus,
+      careerGoal, careerTrackPref, bottleneck, avoidEnv, salaryLoc, careerMasterFocus,
       worry, phone
     };
   }
@@ -1545,7 +1625,7 @@
     // 4장: 맞춤 추천 방향 1순위 맛보기 공개 + 2·3순위 및 세부 대학/기업 커트라인 블러 잠금!
     const page4Body = isCareer ? `
       <p style="margin-bottom:10px;">
-        지원자님의 전공(<strong>${d.majorDetail}</strong>)과 타고난 기질(<strong>${d.blood}·${d.energy}</strong>)을 결합했을 때, 향후 10년간 AI 대체 위험이 가장 낮고 연봉 상승률이 가장 높은 <strong>핵심 추천 직무 1순위는 [${carEval.bestRoles[0]}]</strong>입니다. 이 직무는 본인의 강점을 극대화하면서 '${d.avoidEnv}' 스트레스를 피할 수 있는 최적의 포지션입니다.
+        지원자님의 타고난 기질(<strong>${d.blood}·${d.energy} · ${carEval.temperamentGuide.archetype}</strong>)을 최우선 기준으로 미래 진로를 판정한 결과, 대학 전공(${d.majorDetail})에 얽매이지 않고 가장 높은 성취와 연봉을 만들 수 있는 <strong>기질 맞춤 핵심 직무는 [${carEval.trackPref === 'major' ? carEval.bestRoles[0] : carEval.temperamentGuide.pivotRole}]</strong>이며 전공 연계 직무는 <strong>[${carEval.bestRoles[0]}]</strong>입니다. (${carEval.temperamentGuide.reason})
       </p>
       <div style="position:relative; border:1.5px dashed #93c5fd; border-radius:10px; padding:14px; background:#ffffff; overflow:hidden;">
         <div style="filter:blur(4.5px); user-select:none; opacity:0.65;">
@@ -1885,16 +1965,17 @@
       });
 
       pages.push({
-        title: `기질(${d.blood}·${d.energy}) & 강점과목(${d.favSubj}) 기반 미래 유망 전공 계열 TOP 3 매칭`,
-        tag: '유망 전공·진로 매칭',
+        title: `기질(${d.blood}·${d.energy}) & 강점(${d.favSubj}) 기반 미래 유망 진로 TOP 4 (대학 전공 + 기술·실전 진로)`,
+        tag: '기질·미래진로 매칭',
         body: `
-          <p><strong>[진로·전공 적합도 정밀 분석]</strong> 학생의 선천 기질(<strong>${d.blood}·${d.energy}</strong>)과 선호 과목(<strong>${d.favSubj}</strong>), 기피 과목(<strong>${d.hateSubj}</strong>)을 향후 10년 산업 인력 수급 통계와 매칭한 결과, 대학 진학 시 가장 만족도와 취업 경쟁력이 높은 <strong>추천 전공 계열 TOP 3</strong>는 다음과 같습니다.</p>
+          <p><strong>[대학이 전부가 아닌 기질 중심 진로 설계]</strong> 학생의 선천 기질(<strong>${d.blood}·${d.energy}</strong>)과 선호 과목(<strong>${d.favSubj}</strong>)을 분석한 결과입니다. 대학 진학뿐만 아니라 <strong>전문기술 자격·폴리텍·조기취업·사업역량</strong>까지 열어두고 학생의 기질이 가장 빛나는 미래 진로를 함께 제시합니다.</p>
           <table class="db-table" style="background:#fff; margin:10px 0;">
-            <thead><tr><th>추천 순위</th><th>맞춤 추천 대학 전공 계열</th><th>적합도 및 졸업 후 핵심 진로 전망</th></tr></thead>
+            <thead><tr><th>구분</th><th>기질 맞춤 미래 진로 · 계열</th><th>적합도 및 실제 커리어 전망</th></tr></thead>
             <tbody>
-              <tr><td><strong>1순위 (최적합 97%)</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' || d.favSubj === '코딩·정보·예체능' ? '첨단 공학 · AI소프트웨어 · 반도체 · 데이터사이언스 계열' : '경영·경제 · 금융데이터 · 글로벌 비즈니스 · 공공행정 계열'}</strong></td><td>본인의 논리·분석 강점을 극대화하며 대기업·공기업 채용 TO가 가장 많은 핵심 주력 학과군</td></tr>
-              <tr><td><strong>2순위 (우수 92%)</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' ? '의약학 · 보건의료(간호·물리치료) · 바이오생명공학 계열' : '미디어콘텐츠 · 심리상담 · 사범/교육 · 법무행정 계열'}</strong></td><td>전문 면허·자격 기반 또는 특화 역량으로 AI 대체 위험이 극히 낮은 안정적 전문직 트랙</td></tr>
-              <tr><td><strong>3순위 (융합 88%)</strong></td><td><strong>자유전공학부(무전공 선발) · 산업공학 · 기술경영(MOT) 융합계열</strong></td><td>대학 입학 후 1년간 적성을 탐색하며 고연봉 유망 학과로 진입할 수 있는 전략적 통로</td></tr>
+              <tr><td><strong>진학 1순위 (97%)</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' || d.favSubj === '코딩·정보·예체능' ? '첨단 공학 · AI소프트웨어 · 반도체 · 데이터사이언스' : '경영·경제 · 금융데이터 · 글로벌 비즈니스 · 공공행정'}</strong></td><td>본인의 강점 과목을 살려 대기업·공기업 채용 문이 가장 넓은 주력 진로군</td></tr>
+              <tr><td><strong>진학 2순위 (92%)</strong></td><td><strong>${d.favSubj === '수학' || d.favSubj === '과학' ? '의약학 · 보건의료(간호·물리치료) · 바이오생명공학' : '미디어콘텐츠 · 심리상담 · 사범/교육 · 법무행정'}</strong></td><td>전문 면허·자격 기반 또는 특화 역량으로 AI 대체 위험이 낮은 안정적 전문직 트랙</td></tr>
+              <tr><td><strong>실전 기술·취업 트랙 (95%)</strong></td><td><strong>국가기술자격 · 폴리텍/특성화 실무 (${d.energy.includes('내향') ? '전기·설비·품질QA·IT보안' : '생산기술·공정운영·산업안전·모빌리티'})</strong></td><td>대학 간판·전공과 무관하게 현장 기술·자격증으로 현대차·기아·삼성 등 대기업 생산·기술직이나 공기업으로 직행하는 고수익 실전 경로</td></tr>
+              <tr><td><strong>융합·창업 트랙 (89%)</strong></td><td><strong>자유전공학부(무전공) · ${d.energy.includes('외향') ? '유통·영업·창업 비즈니스' : '1인 전문기술·데이터 특화'}</strong></td><td>틀에 얽매이지 않고 적성을 탐색하며 본인만의 전문 무기를 구축하는 전략적 통로</td></tr>
             </tbody>
           </table>
         `
@@ -1954,9 +2035,12 @@
             <thead><tr><th>평가 요소</th><th>지원자 현재 입력 데이터</th><th>전년도 채용 시장 평가 및 유불리</th></tr></thead>
             <tbody>
               <tr><td><strong>출신 대학 티어</strong></td><td>${d.school} (${carEval.univTierLabel})</td><td>${carEval.univTierLabel.includes('최상위') || carEval.univTierLabel.includes('거점국립') ? '대기업 서류 정량컷 및 지역인재 전형에서 강력한 우위 보유' : '블라인드 공기업 전형 또는 직무 자격증·실무 인턴으로 학벌 허들 돌파 필수'}</td></tr>
-              <tr><td><strong>전공 시장성</strong></td><td>${(d.majorDetail && d.majorDetail !== d.majorField) ? `${d.majorDetail} (${d.majorField})` : d.majorDetail}</td><td>${carEval.isRailway ? '철도 특성화(기관사·관제·차량) 공기업·코레일·SR 전문직 트랙 유리' : (carEval.isStem ? '이공계 기술직군으로 문과 대비 채용 규모 3배 이상 유리' : (carEval.isMedicalLic ? '국가면허 직결 전문 분야로 불황 무관 높은 취업률 보장' : (carEval.isPoliceDefenseLaw ? '공공·안전·법무·공무원 및 기업 보안/안전관리(EHS) 직군 특화 경쟁력 보유' : (carEval.isEduWelfare ? '국가자격·교육·복지 공공기관 및 기업 HRD/에듀테크 특화 분야 유리' : '일반 사무·경영 직무 경쟁이 치열하므로 산업군(제조B2B/금융/공공) 타깃팅이 생명'))))}</td></tr>
+              <tr><td><strong>전공 시장성</strong></td><td>${(d.majorDetail && d.majorDetail !== d.majorField) ? `${d.majorDetail} (${d.majorField})` : d.majorDetail}</td><td>${carEval.trackPref === 'pivot' ? '전공 무관 실전 전환 트랙 선택 — 학과 대신 국가기술자격(지게차·전기·안전)·대기업 생산/품질·공기업 NCS로 돌파' : (carEval.isRailway ? '철도 특성화(기관사·관제·차량) 공기업·코레일·SR 전문직 트랙 유리' : (carEval.isStem ? '이공계 기술직군으로 문과 대비 채용 규모 3배 이상 유리' : (carEval.isMedicalLic ? '국가면허 직결 전문 분야로 불황 무관 높은 취업률 보장' : (carEval.isPoliceDefenseLaw ? '공공·안전·법무·공무원 및 기업 보안/안전관리(EHS) 직군 특화 경쟁력 보유' : (carEval.isEduWelfare ? '국가자격·교육·복지 공공기관 및 기업 HRD/에듀테크 특화 분야 유리' : '일반 사무·경영 직무 경쟁이 치열하므로 산업군(제조B2B/금융/공공) 타깃팅이 생명')))))}</td></tr>
             </tbody>
           </table>
+          <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:8px; padding:10px 12px; font-size:12.5px; color:#1e3a8a; line-height:1.55;">
+            <strong>📌 [현실 취업 통계 팩트 고지]</strong> 통계청 「사회조사」 기준 4년제 대졸자가 본인 전공을 살려 취업하는 비율은 약 <strong>46~48%</strong>(전문대 <strong>31~35%</strong>)에 불과하며, 절반이 넘는 <strong>52% 이상은 전공과 무관한 직무</strong>로 취업합니다. 따라서 본 리포트는 <strong>전공 직결 경로</strong>와 <strong>전공 무관 고수익 실전 경로(대기업 생산·설비·품질·폴리텍 기술자격·블라인드 공기업)</strong>를 함께 반영해 설계합니다.
+          </div>
         `
       });
 
@@ -2002,18 +2086,29 @@
               `).join('')}
             </tbody>
           </table>
+          ${carEval.trackPref !== 'major' ? `
+            <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:8px; padding:11px 13px; margin-top:10px; font-size:12.5px; color:#14532d; line-height:1.6;">
+              <strong>${carEval.pivotPlanB.title}</strong><br>
+              ${carEval.pivotPlanB.items.join('<br>')}
+            </div>
+          ` : ''}
         `
       });
 
       pages.push({
-        title: `타고난 성향(${d.energy})에 딱 맞아 평생 번아웃 없이 성공하는 핵심 추천 직무 3선`,
-        tag: '핵심 추천 직무',
+        title: `타고난 기질(${d.blood}·${d.energy})이 열어주는 미래 유망 직무 3선 (전공 무관 돌파 포함)`,
+        tag: '기질 맞춤 추천 직무',
         body: `
-          <p><strong>[핵심 직무 방향 제시]</strong> 지원자님의 전공(<strong>${d.majorDetail}</strong>)과 업무 스타일(<strong>${d.style}</strong>), 기피 환경(<strong>${d.avoidEnv}</strong>)을 모두 고려했을 때 가장 합격 확률이 높고 입사 후 만족도가 최상인 <strong>핵심 추천 직무 3가지</strong>입니다.</p>
+          <div style="background:#f8fafc; border:1.5px solid #3b82f6; border-radius:10px; padding:12px 14px; margin-bottom:12px;">
+            <strong style="color:#1d4ed8;">🧭 [AI 기질·성향 판정] ${carEval.temperamentGuide.archetype}</strong><br>
+            <span style="color:#334155;">${carEval.temperamentGuide.reason}</span><br>
+            • <strong>전공과 무관하게 기질이 가장 빛나는 분야:</strong> <span style="color:#0f172a; font-weight:800;">${carEval.temperamentGuide.pivotIndustry}</span>
+          </div>
+          <p><strong>[핵심 직무 방향 제시]</strong> 대학 전공(<strong>${d.majorDetail}</strong>)에만 갇히지 않고, 타고난 기질(<strong>${d.blood}·${d.energy}</strong>)·업무 스타일(<strong>${d.style}</strong>) 기준으로 가장 합격 확률이 높고 오래 성공하는 <strong>핵심 추천 직무 3가지</strong>입니다.</p>
           <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin:10px 0;">
-            • <strong style="color:#1d4ed8;">1순위 최적 직무: [${carEval.bestRoles[0]}]</strong> — 전공 지식 활용도 95% 이상, 본인의 ${d.energy} 강점을 살려 조기에 핵심 인재로 자리 잡을 수 있는 주력 포지션<br>
-            • <strong style="color:#15803d;">2순위 추천 직무: [${carEval.bestRoles[1]}]</strong> — 채용 공고 수가 많고 중견·대기업 이직 확장성이 가장 뛰어난 실속 직무<br>
-            • <strong style="color:#7c3aed;">3순위 전략 직무: [${carEval.bestRoles[2]}]</strong> — 향후 AI·데이터 전환 시대에 몸값이 가파르게 상승하는 융합 직무
+            • <strong style="color:#1d4ed8;">1순위 (기질 최우선 실전 직무): [${carEval.trackPref === 'major' ? carEval.bestRoles[0] : carEval.temperamentGuide.pivotRole}]</strong> — 전공과 무관하게 본인의 ${d.blood}·${d.energy} 기질이 가장 빠르게 연봉·성과를 내는 주력 트랙<br>
+            • <strong style="color:#15803d;">2순위 (전공/자격 연계 직무): [${carEval.bestRoles[0]}]</strong> — 대학 전공(${d.majorDetail}) 또는 관련 자격을 직접 살려 지원 가능한 직무<br>
+            • <strong style="color:#7c3aed;">3순위 (확장 전략 직무): [${carEval.bestRoles[1]}]</strong> — 채용 공고가 많고 중견·대기업·공기업 전환이 가장 유리한 실속 직무
           </div>
         `
       });
@@ -2440,7 +2535,7 @@
           <p><strong>[인사담당자가 첫 줄에서 합격 체크하는 지원동기 템플릿]</strong></p>
           <div style="background:#fff; border:1px solid #f59e0b; border-radius:8px; padding:12px 14px;">
             <strong style="color:#b45309;">📝 [소제목 예시]: 「[${d.majorDetail}] 전문성과 데이터 분석력으로 귀사의 [${carEval.topIndustries[0].name.slice(0, 14)}] 경쟁력을 높이다」</strong><br><br>
-            "최근 귀사가 주력하고 있는 신사업 확장 및 공정/업무 효율화 과제를 보며, 제가 학부에서 다져온 [${d.majorDetail}] 역량과 [${d.certStr}] 전문 지식이 가장 큰 시너지를 낼 수 있는 곳이라 확신하여 지원했습니다. 특히 귀사의 핵심 직무인 [${carEval.bestRoles[0]}]는 정확성과 치밀한 실행력이 생명입니다. 저의 [${d.blood}·${d.energy}] 기질이 가진 꼼꼼한 분석력을 바탕으로 입사 즉시 현업의 병목 문제를 해결하는 핵심 실무자가 되겠습니다."
+            "최근 귀사가 주력하고 있는 현장 공정 안정화 및 품질 경쟁력 강화 과제를 보며, 제가 ${carEval.trackPref === 'pivot' ? `대학 과정(${d.majorDetail})과 별도로 실전 기술·직무(${d.certStr})를 준비하며 기른` : `학부에서 다져온 [${d.majorDetail}] 역량과 [${d.certStr}]`} 전문 지식이 가장 큰 시너지를 낼 수 있는 곳이라 확신하여 지원했습니다. 특히 귀사의 핵심 직무인 [${carEval.bestRoles[0]}]는 정확성과 치밀한 실행력·안전 의식이 생명입니다. 저의 [${d.blood}·${d.energy}] 기질이 가진 꼼꼼한 분석력과 성실성을 바탕으로 입사 즉시 현업에 기여하는 핵심 실무자가 되겠습니다."
           </div>
         `
       });
@@ -2476,7 +2571,7 @@
           <p><strong>["열심히 배우겠습니다" 같은 초보적 표현을 버린 실무형 입사 후 포부 대본]</strong></p>
           <div style="background:#fff; border:1px solid #f59e0b; border-radius:8px; padding:12px 14px;">
             <strong style="color:#b45309;">📝 [입사 후 1·3·5년 로드맵 초안]</strong><br>
-            "입사 후 첫 1년은 부서의 기존 업무 매뉴얼과 선배님들의 노하우를 빠르게 흡수하여 오차 없는 실무 기본기를 다지겠습니다. 3년 차에는 [${d.majorDetail}] 전문 지식과 현장 데이터를 결합하여 부서 내 반복 업무를 자동화·효율화하는 중추 인력이 되겠으며, 5년 차에는 [${carEval.topIndustries[0].name}] 분야를 선도하는 귀사의 핵심 프로젝트 리더로 성장하겠습니다."
+            "입사 후 첫 1년은 현장의 작업 표준 매뉴얼과 선배님들의 노하우를 빠르게 흡수하여 안전·품질 오차 없는 실무 기본기를 다지겠습니다. 3년 차에는 ${carEval.trackPref === 'pivot' ? '현장 실무 데이터와 보유 기술 자격 역량을' : `[${d.majorDetail}] 전문 지식과 현장 데이터를`} 결합하여 부서 내 효율을 높이는 중추 인력이 되겠으며, 5년 차에는 [${carEval.topIndustries[0].name}] 분야를 선도하는 귀사의 핵심 실무 리더로 성장하겠습니다."
           </div>
         `
       });
@@ -2488,7 +2583,7 @@
           <p><strong>[1차 실무진 면접 1~5번 모범 답변 대본]</strong></p>
           <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px;">
             <strong>Q1. 1분 자기소개를 해보십시오.</strong><br>
-            👉 <strong>[모범 답변]:</strong> "안녕하십니까! [${d.majorDetail}] 전공 지식과 [${d.certStr}] 실무 역량을 갖춘 준비된 [${carEval.bestRoles[0]}] 지원자입니다. 저는 학부 시절 데이터와 원칙에 기반해 문제를 끝까지 해결하는 집요함을 길렀습니다. 입사 후 교육 기간을 최소화하고 즉시 현업에 기여하겠습니다."<br><br>
+            👉 <strong>[모범 답변]:</strong> "안녕하십니까! ${carEval.trackPref === 'pivot' ? `대학(${d.majorDetail})에서 기른 책임감·협업 역량에 [${d.certStr}] 실전 기술·자격을 더해` : `[${d.majorDetail}] 전공 지식과 [${d.certStr}] 실무 역량을 갖춘`} 준비된 [${carEval.bestRoles[0]}] 지원자입니다. 저는 정해진 원칙과 안전 수칙을 끝까지 지키며 문제를 해결하는 집요함을 길렀습니다. 입사 후 교육 기간을 최소화하고 즉시 현업에 기여하겠습니다."<br><br>
             <strong>Q2. 본인의 학점(${d.gpa})이나 어학(${d.langScore}), 학교 배경에 대해 아쉬운 점은 없습니까?</strong><br>
             👉 <strong>[모범 답변]:</strong> "정량적인 숫자 이상으로 실제 현업에서 문제를 해결하는 실무 역량이 중요하다고 생각하여, 전공 핵심 과목 심화 학습과 자격증·실무 프로젝트 완성에 집중했습니다. 실무 테스트나 현업 과제에서 누구보다 빠른 성과를 보여드릴 자신이 있습니다."
           </div>
@@ -2782,7 +2877,7 @@
     const admEval = evaluateStudentAdmissionReality(sampleData.rank, sampleData.goalUni, schoolAnal, sampleData.dailyHours, sampleData.style);
     const carEval = evaluateCareerReality(
       sampleData.school, sampleData.majorField, sampleData.majorDetail, sampleData.gpa, sampleData.certStr, sampleData.langScore,
-      sampleData.careerGoal, sampleData.bottleneck, sampleData.energy, sampleData.blood, sampleData.style
+      sampleData.careerGoal, sampleData.bottleneck, sampleData.energy, sampleData.blood, sampleData.style, sampleData.careerTrackPref
     );
     const rawHtml = (tier === 'basic')
       ? buildBasicReport20Pages(sampleData, tempAnal, schoolAnal, admEval, carEval)
@@ -2802,7 +2897,7 @@
     const admEval = evaluateStudentAdmissionReality(d.rank, d.goalUni, schoolAnal, d.dailyHours, d.style);
     const carEval = evaluateCareerReality(
       d.school, d.majorField, d.majorDetail, d.gpa, d.certStr, d.langScore,
-      d.careerGoal, d.bottleneck, d.energy, d.blood, d.style
+      d.careerGoal, d.bottleneck, d.energy, d.blood, d.style, d.careerTrackPref
     );
 
     let freeEl = document.getElementById('tierViewFree');
@@ -3235,7 +3330,7 @@
     const admEval = evaluateStudentAdmissionReality(d.rank, d.goalUni, schoolAnal, d.dailyHours, d.style);
     const carEval = evaluateCareerReality(
       d.school, d.majorField, d.majorDetail, d.gpa, d.certStr, d.langScore,
-      d.careerGoal, d.bottleneck, d.energy, d.blood, d.style
+      d.careerGoal, d.bottleneck, d.energy, d.blood, d.style, d.careerTrackPref
     );
 
     // 버튼에 적혀있는 그 번호(targetPhone)를 1순위로 정확히 사용!
@@ -3397,7 +3492,7 @@ ${directUrl}`;
     const carEval = evaluateCareerReality(
       sampleData.school, sampleData.majorField, sampleData.majorDetail,
       sampleData.gpa, sampleData.certStr, sampleData.langScore,
-      sampleData.careerGoal, sampleData.bottleneck, sampleData.energy, sampleData.blood, sampleData.style
+      sampleData.careerGoal, sampleData.bottleneck, sampleData.energy, sampleData.blood, sampleData.style, sampleData.careerTrackPref
     );
     return tier === 'basic'
       ? buildBasicReport20Pages(sampleData, tempAnal, schoolAnal, admEval, carEval)
