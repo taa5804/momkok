@@ -2681,6 +2681,20 @@
       </div>
     `;
 
+    const isUnlocked = Boolean(window.isMasterKeyActive || (typeof window.isTierUnlocked === 'function' && window.isTierUnlocked(tier)));
+    const unlockedNotice = (tier !== 'free' && isUnlocked) ? `
+      <div style="margin-top:16px; padding:18px; background:linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%); border:2px solid #16a34a; border-radius:14px; text-align:center;">
+        <div style="font-size:15px; font-weight:900; color:#15803d; margin-bottom:6px;">✅ 인증 완료! [${tier === 'master' ? '99,000원 마스터팩(35장)' : '49,000원 기본형(20장)'}] 입력 대기 중</div>
+        <div style="font-size:13px; color:#1e293b; line-height:1.65; margin-bottom:14px;">
+          결제 창은 모두 해제되었습니다. <strong>왼쪽 진단기(1단계~${tier === 'master' ? '4단계' : '3단계'})</strong>에서 학생의 학년·학교·생년월일·성적을 차례대로 선택하신 뒤 <strong>[즉시 생성]</strong> 버튼을 눌러주세요.
+        </div>
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button type="button" onclick="(function(){var f=document.querySelector('.phone-simulator-frame');if(f){var y=f.getBoundingClientRect().top+window.scrollY-82;window.scrollTo({top:Math.max(0,y),behavior:'smooth'});f.style.boxShadow='0 0 0 4px rgba(217,119,6,0.55)';setTimeout(function(){f.style.boxShadow='';},2400);}})()" style="background:#0f172a; color:#fff; border:none; padding:11px 20px; border-radius:10px; font-size:13.5px; font-weight:900; cursor:pointer;">👈 왼쪽 1단계 학생 정보 입력하기</button>
+          <button type="button" onclick="window.completeMomkokDiagnosis()" style="background:${cfg.color}; color:#fff; border:none; padding:11px 20px; border-radius:10px; font-size:13.5px; font-weight:900; cursor:pointer;">⚡ 현재 선택값으로 ${tier === 'master' ? '35장' : '20장'} 바로 생성해보기</button>
+        </div>
+      </div>
+    ` : tierSampleExtra;
+
     const standbyHTML = `
       <div style="border:1px solid #e2e8f0; background:#ffffff; box-shadow:0 8px 24px rgba(15,23,42,0.06); border-radius:16px; padding:34px 24px; text-align:center; margin:4px 0 0;">
         <div style="display:inline-block; background:${cfg.color}; color:#fff; font-size:12px; font-weight:900; padding:5px 14px; border-radius:99px; margin-bottom:12px;">
@@ -2698,7 +2712,7 @@
           <span>${cfg.steps}</span>
         </div>
       </div>
-      ${tierSampleExtra}
+      ${unlockedNotice}
     `;
 
     if (freeEl) {
@@ -2822,7 +2836,10 @@
     if (resetStepToOne !== false) {
       renderStandbyResetScreen(tier);
       if (phoneFrame) {
-        phoneFrame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const y = phoneFrame.getBoundingClientRect().top + window.scrollY - 82;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        phoneFrame.style.boxShadow = '0 0 0 4px rgba(217, 119, 6, 0.45)';
+        setTimeout(() => { phoneFrame.style.boxShadow = ''; }, 2400);
       }
     } else {
       const d = collectUserData();
