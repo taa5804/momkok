@@ -510,7 +510,7 @@
   // --------------------------------------------------------------------------
   // 5. 기질 · 혈액형(A/B/O/AB/RH-) · 생년월일 · 집중시간 좋은말/나쁜말 심층 분석기
   // --------------------------------------------------------------------------
-  function getTemperamentDeepAnalysis(blood, energy, style, dailyHours, birthYear, birthMonth) {
+  function getTemperamentDeepAnalysis(blood, energy, style, dailyHours, birthYear, birthMonth, calendarType, birthTime) {
     const bMap = {
       'A형': {
         good: '규칙과 매뉴얼을 준수하는 성실성, 오답과 세부 사항을 놓치지 않는 꼼꼼함, 한 번 신뢰한 멘토의 지침을 끝까지 따르는 안정적 지속력이 탁월합니다.',
@@ -551,6 +551,27 @@
       seasonTrait = '겨울철 수(水) 기운의 응축·심층형 두뇌로 조용히 깊이 파고드는 지구력과 장기 레이스 역전 잠재력이 강한 기질';
     }
 
+    const bt = birthTime || '';
+    let timeTrait = '출생 시각 미상(삼주 정밀 분석 기준)';
+    let timePeakTip = '오전·오후·야간 중 스스로 가장 맑게 깨어있는 90분 골든타임';
+    if (/자시|해시|23:30|21:30|새벽|야간/.test(bt)) {
+      timeTrait = '수(水) 기운 시주 — 고요한 심야·초저녁에 두뇌 전두엽의 심층 추론과 직관력이 극대화되는 몰입 리듬';
+      timePeakTip = '저녁~밤 집중 골든타임(개념 구조화·고난도 사고력 훈련)';
+    } else if (/인시|묘시|03:30|05:30/.test(bt)) {
+      timeTrait = '목(木) 기운 시주 — 이른 새벽·아침에 두뇌가 가장 빠르게 깨어나 신규 개념 흡수력과 어학·암기 효율이 최상인 개척 리듬';
+      timePeakTip = '기상 직후 오전 06시~10시 골든타임(신규 개념·영단어·핵심 이론 돌파)';
+    } else if (/사시|오시|09:30|11:30|오전/.test(bt)) {
+      timeTrait = '화(火) 기운 시주 — 오전~정오 피크 타임에 두뇌 회전 속도와 표현력·실전 문제풀이 추진력이 폭발하는 상승 리듬';
+      timePeakTip = '오전 09시~13시 골든타임(수학·논술·실전 모의고사 시간 제한 훈련)';
+    } else if (/신시|유시|15:30|17:30|낮·오후/.test(bt)) {
+      timeTrait = '금(金) 기운 시주 — 오후·초저녁 구간에 냉철한 판단력과 오답 선별·논리 압축 능력이 날카로워지는 결단 리듬';
+      timePeakTip = '오후 15시~19시 골든타임(오답 정밀 교정·기출 변별 문항 정리)';
+    } else if (/축시|진시|미시|술시|01:30|07:30|13:30|19:30/.test(bt)) {
+      timeTrait = '토(土) 기운 시주 — 한 번 앉으면 묵직하게 버티며 방대한 분량을 차곡차곡 축적하는 안정형 지구력 리듬';
+      timePeakTip = '주기적 60분 블록 학습 골든타임(누적 복습·장기 암기·서술형 완결)';
+    }
+    const calLabel = calendarType || '양력';
+
     const bInfo = bMap[blood] || bMap['A형'];
     const eGood = energy.includes('내향')
       ? '혼자서 깊이 있게 개념을 곱씹고 장시간 책상 앞에서 사고력을 확장하는 자기주도 심화 학습에 큰 강점이 있습니다.'
@@ -561,7 +582,10 @@
 
     return {
       seasonTrait,
-      goodPoint: `<strong>[선천적 강점 · 좋은 말]</strong> ${birthYear}년 ${m}월생(${seasonTrait})과 <strong>[${blood}] · [${energy}]</strong> 성향이 결합되어 있습니다. ${bInfo.good} 또한 ${eGood}`,
+      timeTrait,
+      timePeakTip,
+      calLabel,
+      goodPoint: `<strong>[선천적 강점 · 좋은 말]</strong> ${calLabel} ${birthYear}년 ${m}월생(${seasonTrait})에 <strong>[${bt || '삼주 기준'} · ${timeTrait}]</strong>와 <strong>[${blood}] · [${energy}]</strong> 성향이 결합되어 있습니다. ${bInfo.good} 또한 ${eGood}`,
       badPoint: `<strong>[치명적 약점 · 쓴소리 경고]</strong> 반면 반드시 고쳐야 할 나쁜 습관도 명확합니다. ${bInfo.bad} 게다가 ${eBad} 특히 현재 하루 순수 집중 시간이 <strong>[${dailyHours}]</strong>이고 학습/업무 방식이 <strong>[${style}]</strong>에 머물러 있어, 이 약점을 방치하면 결정적인 시험·채용에서 뼈아픈 실패를 겪게 됩니다.`,
       rxPoint: bInfo.rx
     };
@@ -884,18 +908,31 @@
         </div>
 
         <div class="field-box">
-          <label>4. 생년월일 및 태어난 시간 (사주명리 두뇌 리듬 분석)</label>
-          <div style="display:grid; grid-template-columns:1.2fr 0.9fr 0.9fr; gap:6px; margin-bottom:6px;">
-            <select id="diagBirthYear" class="select-ctrl">${yearOptions.join('')}</select>
-            <select id="diagBirthMonth" class="select-ctrl">${monthOptions.join('')}</select>
-            <select id="diagBirthDay" class="select-ctrl">${dayOptions.join('')}</select>
+          <label>4. 생년월일(양력·음력) 및 태어난 시간(12지간 시진)</label>
+          <div style="display:grid; grid-template-columns:0.9fr 1.15fr 0.85fr 0.85fr; gap:5px; margin-bottom:6px;">
+            <select id="diagCalendarType" class="select-ctrl" style="padding:0 6px; font-size:12.5px;">
+              <option value="양력" selected>양력</option>
+              <option value="음력(평달)">음력(평)</option>
+              <option value="음력(윤달)">음력(윤)</option>
+            </select>
+            <select id="diagBirthYear" class="select-ctrl" style="padding:0 6px; font-size:12.5px;">${yearOptions.join('')}</select>
+            <select id="diagBirthMonth" class="select-ctrl" style="padding:0 6px; font-size:12.5px;">${monthOptions.join('')}</select>
+            <select id="diagBirthDay" class="select-ctrl" style="padding:0 6px; font-size:12.5px;">${dayOptions.join('')}</select>
           </div>
           <select id="diagBirthTime" class="select-ctrl">
-            <option value="모름 (생년월일 기준 정밀분석)">태어난 시간 모름 (생년월일 기준 분석)</option>
-            <option value="오전 (05시~11시 · 아침 집중형)" selected>오전 출생 (05시~11시 · 초기 몰입형)</option>
-            <option value="낮·오후 (11시~17시 · 활동 지구력형)">낮·오후 출생 (11시~17시 · 활동 에너지형)</option>
-            <option value="저녁·밤 (17시~23시 · 야간 심화형)">저녁·밤 출생 (17시~23시 · 야간 고집중형)</option>
-            <option value="새벽 (23시~05시 · 고도의 직관형)">새벽 출생 (23시~05시 · 심층 사고형)</option>
+            <option value="모름 (생년월일 삼주 정밀 분석)">시간 모름 (생년월일 삼주 정밀 분석)</option>
+            <option value="자시 (23:30~01:29 · 子水)">자시 (23:30~01:29 · 子水)</option>
+            <option value="축시 (01:30~03:29 · 丑土)">축시 (01:30~03:29 · 丑土)</option>
+            <option value="인시 (03:30~05:29 · 寅木)">인시 (03:30~05:29 · 寅木)</option>
+            <option value="묘시 (05:30~07:29 · 卯木)">묘시 (05:30~07:29 · 卯木)</option>
+            <option value="진시 (07:30~09:29 · 辰土)">진시 (07:30~09:29 · 辰土)</option>
+            <option value="사시 (09:30~11:29 · 巳火)" selected>사시 (09:30~11:29 · 巳火)</option>
+            <option value="오시 (11:30~13:29 · 午火)">오시 (11:30~13:29 · 午火)</option>
+            <option value="미시 (13:30~15:29 · 未土)">미시 (13:30~15:29 · 未土)</option>
+            <option value="신시 (15:30~17:29 · 申金)">신시 (15:30~17:29 · 申金)</option>
+            <option value="유시 (17:30~19:29 · 酉金)">유시 (17:30~19:29 · 酉金)</option>
+            <option value="술시 (19:30~21:29 · 戌土)">술시 (19:30~21:29 · 戌土)</option>
+            <option value="해시 (21:30~23:29 · 亥水)">해시 (21:30~23:29 · 亥水)</option>
           </select>
         </div>
 
@@ -1240,10 +1277,11 @@
     const school = (schoolRaw === '직접입력' && schoolCustom) ? schoolCustom : schoolRaw;
 
     const gender = val('diagGender', '남성(남학생)');
+    const calendarType = val('diagCalendarType', '양력');
     const birthYear = val('diagBirthYear', '2011');
     const birthMonth = val('diagBirthMonth', '5');
     const birthDay = val('diagBirthDay', '15');
-    const birthTime = val('diagBirthTime', '오전 (05시~11시 · 아침 집중형)');
+    const birthTime = val('diagBirthTime', '사시 (09:30~11:29 · 巳火)');
     const blood = val('diagBlood', 'A형');
     const energy = val('diagEnergy', '내향·신중 집중형');
     const dailyHours = val('diagDailyHours', '1~2시간 (보통수준)');
@@ -1281,7 +1319,7 @@
 
     return {
       grade, mode, sido, sigun, school, gender,
-      birthYear, birthMonth, birthDay, birthTime,
+      calendarType, birthYear, birthMonth, birthDay, birthTime,
       blood, energy, dailyHours, style,
       schoolLevel, rank, goalUni, favSubj, hateSubj,
       testHabit, mockGap, reaction, masterFocus,
@@ -1473,7 +1511,7 @@
           <span style="font-size:11.5px; font-weight:900; background:#dcfce7; color:#15803d; padding:4px 10px; border-radius:6px;">${modeBadge}</span>
           <h3 style="font-size:19px; font-weight:900; color:#0f172a; margin-top:6px;">${headerTitle}</h3>
           <div style="font-size:12px; color:#475569; margin-top:3px;">
-            생년월일: ${d.birthYear}.${d.birthMonth}.${d.birthDay} (${d.birthTime}) · 혈액형: <strong>${d.blood}</strong> · 성향: <strong>${d.energy}</strong> · 집중시간: <strong>${d.dailyHours}</strong>
+            생년월일: ${d.calendarType || '양력'} ${d.birthYear}.${d.birthMonth}.${d.birthDay} (${d.birthTime}) · 혈액형: <strong>${d.blood}</strong> · 성향: <strong>${d.energy}</strong> · 집중시간: <strong>${d.dailyHours}</strong>
           </div>
         </div>
         <button type="button" onclick="sendMomkokReportSms('0원 맛보기 5장')" style="background:#059669; color:#fff; border:none; padding:10px 14px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer;">
@@ -1522,12 +1560,12 @@
         title: `선천 사주명리 기질(${d.birthYear}년 ${d.birthMonth}월생) & 두뇌 인지 메커니즘 정밀 해부`,
         tag: '기질·두뇌 정밀진단',
         body: `
-          <p><strong>[심층 현황 진단]</strong> 학생은 ${d.birthYear}년 ${d.birthMonth}월 ${d.birthDay}일(${d.birthTime})에 태어나 선천적으로 <strong>[${tempAnal.seasonTrait}]</strong>을 타고났습니다. 이 두뇌 유형은 단순히 "머리가 좋다, 나쁘다"의 문제가 아니라 정보를 받아들이고 장기기억으로 전환하는 신경망의 작동 방식이 일반 학생들과 뚜렷한 차이를 보입니다. 본인이 납득한 원리와 목표가 명확할 때는 무서운 몰입도를 발휘하지만, 이유를 모른 채 강압적으로 시키는 단순 반복 학습에서는 뇌의 전두엽 활성도가 급격히 떨어지는 특징이 있습니다.</p>
+          <p><strong>[심층 현황 진단]</strong> 학생은 ${d.calendarType || '양력'} ${d.birthYear}년 ${d.birthMonth}월 ${d.birthDay}일 <strong>[${d.birthTime}]</strong>에 태어나 선천적으로 <strong>[${tempAnal.seasonTrait}]</strong>과 <strong>[${tempAnal.timeTrait}]</strong>을 함께 타고났습니다. 이 두뇌 유형은 단순히 "머리가 좋다, 나쁘다"의 문제가 아니라 정보를 받아들이고 장기기억으로 전환하는 신경망의 작동 방식이 일반 학생들과 뚜렷한 차이를 보입니다. 본인이 납득한 원리와 목표가 명확할 때는 무서운 몰입도를 발휘하지만, 이유를 모른 채 강압적으로 시키는 단순 반복 학습에서는 뇌의 전두엽 활성도가 급격히 떨어지는 특징이 있습니다.</p>
           <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin:10px 0;">
             ${tempAnal.goodPoint}<br><br>
             <span style="color:#b91c1c;">${tempAnal.badPoint}</span>
           </div>
-          <p><strong>[내일부터 실행하는 맞춤 코칭 지침]</strong> ${tempAnal.rxPoint} 특히 출생 시간대(${d.birthTime}) 리듬을 고려할 때, 가장 두뇌 회전이 날카로운 골든타임에 가장 싫어하는 취약 과목인 <strong>[${d.hateSubj}]</strong>의 핵심 개념 40분을 먼저 돌파하고, 이후 좋아하는 <strong>[${d.favSubj}]</strong> 심화 문제 풀이로 넘어가는 '선(先)취약-후(後)강점 배치법'을 즉시 적용하십시오.</p>
+          <p><strong>[내일부터 실행하는 맞춤 코칭 지침]</strong> ${tempAnal.rxPoint} 특히 12지간 출생 시진(${d.birthTime}) 리듬을 고려할 때, 두뇌 회전이 가장 날카로운 <strong>[${tempAnal.timePeakTip}]</strong>에 가장 싫어하는 취약 과목인 <strong>[${d.hateSubj}]</strong>의 핵심 개념 40분을 먼저 돌파하고, 이후 좋아하는 <strong>[${d.favSubj}]</strong> 심화 문제 풀이로 넘어가는 '선(先)취약-후(後)강점 배치법'을 즉시 적용하십시오.</p>
         `
       });
 
@@ -1795,7 +1833,7 @@
         title: `선천 기질(${d.birthYear}년 ${d.birthMonth}월·${d.blood}·${d.energy}) 기반 직장 조직 적응력 및 업무 성향 해부`,
         tag: '기질·직무 성향진단',
         body: `
-          <p><strong>[심층 현황 진단]</strong> 지원자님은 ${d.birthYear}년 ${d.birthMonth}월생(${tempAnal.seasonTrait})으로, 단일 선택하신 <strong>[${d.blood}]</strong> 혈액형 기질과 <strong>[${d.energy}]</strong> 에너지가 결합된 고유한 업무 추진 메커니즘을 가지고 있습니다. 취업에서 가장 큰 비극은 연봉이나 기업 간판만 보고 내 기질과 정반대되는 직무에 들어갔다가 1년도 못 버티고 퇴사하는 것입니다.</p>
+          <p><strong>[심층 현황 진단]</strong> 지원자님은 ${d.calendarType || '양력'} ${d.birthYear}년 ${d.birthMonth}월 ${d.birthDay}일 <strong>[${d.birthTime}]</strong>생으로, <strong>[${tempAnal.seasonTrait}]</strong>과 <strong>[${tempAnal.timeTrait}]</strong>에 선택하신 <strong>[${d.blood}]</strong> 혈액형 기질 및 <strong>[${d.energy}]</strong> 에너지가 결합된 고유한 업무 추진 메커니즘을 가지고 있습니다. 취업에서 가장 큰 비극은 연봉이나 기업 간판만 보고 내 기질과 정반대되는 직무에 들어갔다가 1년도 못 버티고 퇴사하는 것입니다.</p>
           <div style="background:#fff; border:1px solid #cbd5e1; border-radius:8px; padding:12px; margin:10px 0;">
             ${tempAnal.goodPoint}<br><br>
             <span style="color:#b91c1c;">${tempAnal.badPoint}</span>
@@ -2469,7 +2507,7 @@
           </span>
           <h3 style="font-size:20px; font-weight:900; color:#0f172a; margin-top:6px;">${headerTitle}</h3>
           <div style="font-size:12px; color:#475569; margin-top:3px;">
-            생년월일: ${d.birthYear}.${d.birthMonth}.${d.birthDay} · 혈액형: <strong>${d.blood}</strong> · 성향: <strong>${d.energy}</strong> · 집중시간: <strong>${d.dailyHours}</strong>
+            생년월일: ${d.calendarType || '양력'} ${d.birthYear}.${d.birthMonth}.${d.birthDay} (${d.birthTime}) · 혈액형: <strong>${d.blood}</strong> · 성향: <strong>${d.energy}</strong> · 집중시간: <strong>${d.dailyHours}</strong>
           </div>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -2528,7 +2566,7 @@
           </span>
           <h3 style="font-size:20px; font-weight:900; color:#0f172a; margin-top:6px;">${headerTitle}</h3>
           <div style="font-size:12px; color:#475569; margin-top:3px;">
-            생년월일: ${d.birthYear}.${d.birthMonth}.${d.birthDay} · 혈액형: <strong>${d.blood}</strong> · 성향: <strong>${d.energy}</strong> · 집중시간: <strong>${d.dailyHours}</strong>
+            생년월일: ${d.calendarType || '양력'} ${d.birthYear}.${d.birthMonth}.${d.birthDay} (${d.birthTime}) · 혈액형: <strong>${d.blood}</strong> · 성향: <strong>${d.energy}</strong> · 집중시간: <strong>${d.dailyHours}</strong>
           </div>
         </div>
         <button type="button" onclick="sendMomkokReportSms('99,000원 VIP 마스터팩 35장', '${d.phone}')" style="background:#059669; color:#fff; border:none; padding:10px 16px; border-radius:8px; font-weight:800; font-size:12.5px; cursor:pointer;">
@@ -2564,10 +2602,11 @@
       sigun: '북구',
       school: '고려고등학교',
       gender: '남성(남학생)',
+      calendarType: '양력',
       birthYear: '2008',
       birthMonth: '5',
       birthDay: '15',
-      birthTime: '낮·오후 (11시~17시 · 활동 지구력형)',
+      birthTime: '오시 (11:30~13:29 · 午火)',
       blood: 'A형',
       energy: '외향·활동 소통형',
       dailyHours: '1~2시간 (보통수준)',
@@ -2602,10 +2641,11 @@
       sigun: '북구',
       school: '금호고등학교',
       gender: '남성(남학생)',
+      calendarType: '양력',
       birthYear: '2008',
       birthMonth: '5',
       birthDay: '15',
-      birthTime: '낮·오후 (11시~17시 · 활동 지구력형)',
+      birthTime: '오시 (11:30~13:29 · 午火)',
       blood: 'O형',
       energy: '외향·활동 소통형',
       dailyHours: '1시간 미만 (기초부족)',
@@ -2634,7 +2674,7 @@
     };
 
     const sampleData = (tier === 'basic') ? basicData : masterData;
-    const tempAnal = getTemperamentDeepAnalysis(sampleData.blood, sampleData.energy, sampleData.style, sampleData.dailyHours, sampleData.birthYear, sampleData.birthMonth);
+    const tempAnal = getTemperamentDeepAnalysis(sampleData.blood, sampleData.energy, sampleData.style, sampleData.dailyHours, sampleData.birthYear, sampleData.birthMonth, sampleData.calendarType, sampleData.birthTime);
     const schoolAnal = analyzeSchoolSpecificDifficulty(sampleData.sido, sampleData.sigun, sampleData.school, sampleData.schoolLevel);
     const admEval = evaluateStudentAdmissionReality(sampleData.rank, sampleData.goalUni, schoolAnal, sampleData.dailyHours, sampleData.style);
     const carEval = evaluateCareerReality(
@@ -2654,7 +2694,7 @@
   // 8. 진단 완료 실행기 · 티어 독립 전환기 · 2회권 슬롯 관리 · SMS 발송기
   // --------------------------------------------------------------------------
   function renderAllTierViews(d) {
-    const tempAnal = getTemperamentDeepAnalysis(d.blood, d.energy, d.style, d.dailyHours, d.birthYear, d.birthMonth);
+    const tempAnal = getTemperamentDeepAnalysis(d.blood, d.energy, d.style, d.dailyHours, d.birthYear, d.birthMonth, d.calendarType, d.birthTime);
     const schoolAnal = analyzeSchoolSpecificDifficulty(d.sido, d.sigun, d.school, d.schoolLevel);
     const admEval = evaluateStudentAdmissionReality(d.rank, d.goalUni, schoolAnal, d.dailyHours, d.style);
     const carEval = evaluateCareerReality(
@@ -3087,7 +3127,7 @@
 
   window.sendMomkokReportSms = async function (tierLabel, targetPhone) {
     const d = collectUserData();
-    const tempAnal = getTemperamentDeepAnalysis(d.blood, d.energy, d.style, d.dailyHours, d.birthYear, d.birthMonth);
+    const tempAnal = getTemperamentDeepAnalysis(d.blood, d.energy, d.style, d.dailyHours, d.birthYear, d.birthMonth, d.calendarType, d.birthTime);
     const schoolAnal = analyzeSchoolSpecificDifficulty(d.sido, d.sigun, d.school, d.schoolLevel);
     const admEval = evaluateStudentAdmissionReality(d.rank, d.goalUni, schoolAnal, d.dailyHours, d.style);
     const carEval = evaluateCareerReality(
@@ -3209,10 +3249,11 @@ ${directUrl}`;
       sigun: '북구',
       school: '양산중학교',
       gender: '남성(남학생)',
+      calendarType: '양력',
       birthYear: '2012',
       birthMonth: '5',
       birthDay: '14',
-      birthTime: '오전 (05시~11시 · 아침 집중형)',
+      birthTime: '사시 (09:30~11:29 · 巳火)',
       blood: 'A형',
       energy: '내향·신중 집중형',
       dailyHours: '1~2시간 (보통수준)',
@@ -3241,7 +3282,8 @@ ${directUrl}`;
     };
     const tempAnal = getTemperamentDeepAnalysis(
       sampleData.blood, sampleData.energy, sampleData.style,
-      sampleData.dailyHours, sampleData.birthYear, sampleData.birthMonth
+      sampleData.dailyHours, sampleData.birthYear, sampleData.birthMonth,
+      sampleData.calendarType, sampleData.birthTime
     );
     const schoolAnal = analyzeSchoolSpecificDifficulty(
       sampleData.sido, sampleData.sigun, sampleData.school, sampleData.schoolLevel
