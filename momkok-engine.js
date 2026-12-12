@@ -1622,69 +1622,56 @@
       page3Body
     );
 
-    // 4장: 맞춤 추천 방향 1순위 맛보기 공개 + 2·3순위 및 세부 대학/기업 커트라인 블러 잠금!
+    // 4장: 100% 무료 공개 — 기질·성향·입결 기준 핵심 추천 진로 및 대학·기업군
     const page4Body = isCareer ? `
       <p style="margin-bottom:10px;">
         지원자님의 타고난 기질(<strong>${d.blood}·${d.energy} · ${carEval.temperamentGuide.archetype}</strong>)을 최우선 기준으로 미래 진로를 판정한 결과, 대학 전공(${d.majorDetail})에 얽매이지 않고 가장 높은 성취와 연봉을 만들 수 있는 <strong>기질 맞춤 핵심 직무는 [${carEval.trackPref === 'major' ? carEval.bestRoles[0] : carEval.temperamentGuide.pivotRole}]</strong>이며 전공 연계 직무는 <strong>[${carEval.bestRoles[0]}]</strong>입니다. (${carEval.temperamentGuide.reason})
       </p>
-      <div style="position:relative; border:1.5px dashed #93c5fd; border-radius:10px; padding:14px; background:#ffffff; overflow:hidden;">
-        <div style="filter:blur(4.5px); user-select:none; opacity:0.65;">
-          • 2순위·3순위 유망 산업 및 직무: ${carEval.topIndustries[1].name} / ${carEval.bestRoles[1]}<br>
-          • 상향·적정·안정 타깃 기업 실명 리스트: ${carEval.fitCompanies}<br>
-          • 앞으로 6개월 내 반드시 취득해야 할 가산점 자격증 및 어학 커트라인 비밀 처방
-        </div>
-        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(255,255,255,0.78); padding:10px; text-align:center;">
-          <div style="font-size:13px; font-weight:900; color:#1e40af; margin-bottom:4px;">🔒 나머지 유망 산업·직무 2~3순위 및 실제 합격 가능 기업 실명 리스트 잠금</div>
-          <div style="font-size:11.5px; color:#475569;">49,000원 정밀 기본형(20장) 또는 99,000원 마스터팩(35장)에서 100% 전체 공개됩니다.</div>
-        </div>
+      <div style="border:1px solid #93c5fd; border-radius:10px; padding:13px 15px; background:#ffffff; line-height:1.7;">
+        <strong style="color:#1e40af;">✅ [전공 길 + 기질 실전 길 핵심 요약]</strong><br>
+        • <strong>1순위 유망 분야:</strong> ${carEval.topIndustries[0].name} (${carEval.topIndustries[0].outlook})<br>
+        • <strong>2·3순위 추천 분야:</strong> ${carEval.topIndustries[1].name} / ${carEval.bestRoles[1]}<br>
+        • <strong>적정 타깃 기업군:</strong> ${carEval.fitCompanies}<br>
+        • <strong>비전공 돌파 팁:</strong> 4년제 대졸자 절반 이상(52%+)이 전공 무관 직무로 취업하므로, 기질에 맞는 국가기술자격·블라인드 공기업 NCS 경로를 함께 열어두면 합격 확률이 크게 높아집니다.
       </div>
     ` : `
       <p style="margin-bottom:10px;">
         현재 학생이 가장 좋아하는 과목인 <strong>[${d.favSubj}]</strong>의 강점을 살리면서, 성적을 갉아먹는 주범인 <strong>[${d.hateSubj}]</strong> 과목의 학습법을 전면 교체해야 현재의 <strong>[${admEval.realGrade}등급]</strong> 벽을 뚫고 목표(${d.goalUni})로 도약할 수 있습니다. 특히 ${d.mode === 'GUIDE' ? '중학교(중1~중3) 시기에는 학원 수업 시간보다 혼자 문제를 풀고 오답을 정리하는 순수 자기주도 공부 방향을 하루 2시간 이상 잡는 것이 핵심입니다.' : '고등학교(고1~고3) 시기에는 작년도 대교협 70% 컷 기준 상향 2곳·적정 2곳·안정 2곳의 전략적 대학 방향 설정이 합불을 결정합니다.'}
       </p>
-      <div style="position:relative; border:1.5px dashed #93c5fd; border-radius:10px; padding:14px; background:#ffffff; overflow:hidden;">
-        <div style="filter:blur(4.5px); user-select:none; opacity:0.65;">
-          • 작년도 입결 기준 상향·적정·안정 추천 대학 6곳 실명: ${admEval.fitUnivs}<br>
-          • 취약 과목(${d.hateSubj}) 4주 만에 2등급 끌어올리는 기질별 공부법 및 교재 처방<br>
-          • 우리 학교(${d.school}) 내신 출제 경향 맞춤 수행평가·서술형 만점 비법
-        </div>
-        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(255,255,255,0.78); padding:10px; text-align:center;">
-          <div style="font-size:13px; font-weight:900; color:#1e40af; margin-bottom:4px;">🔒 작년도 입결 기준 추천 대학·학과 6곳 실명 및 과목별 역전 비법 잠금</div>
-          <div style="font-size:11.5px; color:#475569;">49,000원 정밀 기본형(20장) 또는 99,000원 마스터팩(35장)에서 전수 공개됩니다.</div>
-        </div>
+      <div style="border:1px solid #93c5fd; border-radius:10px; padding:13px 15px; background:#ffffff; line-height:1.7;">
+        <strong style="color:#1e40af;">✅ [${d.mode === 'GUIDE' ? '중등 핵심 공부 방향 & 진학 적성' : '작년도 입결 기준 추천 대학·학과 라인업'}]</strong><br>
+        • <strong>${d.mode === 'GUIDE' ? '목표 고교 진학·학습 권역' : '적정·안정 추천 대학 라인'}:</strong> ${admEval.fitUnivs}<br>
+        • <strong>취약 과목(${d.hateSubj}) 교정 핵심:</strong> ${tempAnal.rxPoint}<br>
+        • <strong>우리 학교(${d.school}) 내신·수행 관리:</strong> 단원 개념 암기 후 반드시 백지 복습과 오답 근거 정리로 서술형·수행평가 감점을 차단하십시오.
       </div>
     `;
 
     const page4 = buildPageCardHTML(
       4, 5, '#1d4ed8', '#eff6ff', '#93c5fd',
       isCareer
-        ? `내 전공·기질 맞춤 유망 산업 분야 TOP 3 및 추천 기업군 (핵심 일부 공개)`
-        : `${d.mode === 'GUIDE' ? '중학교(중1~중3) 과목별 공부 방향·자기주도 루틴' : '고등학교(고1~고3) 수시·정시 추천 대학 방향'} 및 성적 역전 로드맵 (핵심 일부 공개)`,
-      '하이라이트 잠금 · 유료 전체공개',
+        ? `내 전공·기질 맞춤 유망 산업 분야 TOP 3 및 추천 기업군`
+        : `${d.mode === 'GUIDE' ? '중학교(중1~중3) 과목별 공부 방향·자기주도 루틴' : '고등학교(고1~고3) 수시·정시 추천 대학 방향'} 및 성적 역전 로드맵`,
+      '100% 전면 공개',
       page4Body
     );
 
-    // 5장: 당장 오늘부터 바꿔야 할 결정적 처방전 도입부 공개 + 주차별 시간표/세특/자소서 대본 잠금
+    // 5장: 100% 무료 공개 — 오늘부터 바로 실행하는 1:1 교정 행동 지침
     const page5Body = `
       <p style="margin-bottom:10px;">
-        지금까지 1~4장에서 확인하신 것처럼, <strong>[${d.blood} · ${d.energy} · ${d.style}]</strong> 성향을 가진 상태에서는 남들이 다 하는 평범한 계획표나 무작정 학원·인강만 늘리는 방식으로는 절대 성적과 취업 등급이 바뀔 수 없습니다. 당장 오늘 밤부터 멈춰야 할 치명적 실수 1가지는 <strong>"이해했다고 착각하고 넘어가는 눈공부·묻지마 지원 습관"</strong>이며, 이를 교정하기 위한 주차별 실행 루틴과 실전 대본이 아래에 준비되어 있습니다.
+        지금까지 1~4장에서 확인하신 것처럼, <strong>[${d.blood} · ${d.energy} · ${d.style}]</strong> 성향을 가진 상태에서는 남들이 다 하는 평범한 계획표나 무작정 학원·인강만 늘리는 방식으로는 절대 성적과 취업 등급이 바뀔 수 없습니다. 당장 오늘 밤부터 멈춰야 할 치명적 실수 1가지는 <strong>"이해했다고 착각하고 넘어가는 눈공부·묻지마 지원 습관"</strong>입니다.
       </p>
-      <div style="position:relative; border:1.5px dashed #fbbf24; border-radius:10px; padding:16px; background:#ffffff; overflow:hidden;">
-        <div style="filter:blur(5px); user-select:none; opacity:0.6;">
-          • [20장 기본형 수록] 요일별·시간대별 맞춤 자기주도 시간표 및 국·영·수·탐 과목별 상세 공략집<br>
-          • [35장 마스터팩 수록] 그대로 참고해 쓰는 생기부 세특 보고서 초안 5편 / 자소서 4대 항목 완성본 / 면접 10문 10답 모범 대본
-        </div>
-        <div style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(255,251,235,0.84); padding:10px; text-align:center;">
-          <div style="font-size:13.5px; font-weight:900; color:#b45309; margin-bottom:4px;">🔐 [최종 해결책 잠금] 주차별 실행 계획표(20장) &amp; 세특·자소서·면접 실전 대본(35장)</div>
-          <div style="font-size:11.5px; color:#78350f;">아래 버튼을 눌러 49,000원(20장) 또는 99,000원(35장) 리포트를 즉시 확인하세요!</div>
-        </div>
+      <div style="border:1px solid #fcd34d; border-radius:10px; padding:14px 16px; background:#ffffff; line-height:1.72;">
+        <strong style="color:#b45309;">✅ [오늘부터 즉시 실행하는 5장 핵심 처방 3단계]</strong><br>
+        1) <strong>골든타임 고정 (${tempAnal.timePeakTip}):</strong> 12지간 시진(${d.birthTime}) 기준 두뇌 효율이 가장 높은 시간대에 ${isCareer ? '핵심 자격증·직무 실전 준비 60분' : `가장 싫어하는 [${d.hateSubj}] 핵심 개념 40분`}을 최우선 배치하십시오.<br>
+        2) <strong>기질(${d.blood}) 맞춤 오답·약점 관리:</strong> ${isCareer ? '원서 지원 전 반드시 본인 기질(' + carEval.temperamentGuide.archetype + ')에 맞는 직무 2~3곳을 선별해 맞춤형 포트폴리오·자격증부터 채우십시오.' : '틀린 문제는 해설지를 덮고 다음 날 백지에 다시 풀며 계산·조건 실수를 0으로 줄이십시오.'}<br>
+        3) <strong>심화 20장·35장 바인더 안내:</strong> 요일별 상세 시간표·과목별 전체 공략집(20장)과 수시 6장 원서조합·생기부 세특 초안·자소서·압박면접 10문10답 대본(35장)이 필요하시면 아래 20장/35장 전체본에서 이어서 확인하실 수 있습니다.
       </div>
     `;
 
     const page5 = buildPageCardHTML(
       5, 5, '#b45309', '#fffbeb', '#fcd34d',
-      `목표 달성률을 300% 끌어올리는 1:1 실전 교정 처방전 & 시뮬레이션 대본`,
-      '유료 전환 핵심 가이드',
+      `목표 달성률을 300% 끌어올리는 1:1 실전 교정 처방전 & 실행 가이드`,
+      '100% 전면 공개',
       page5Body
     );
 
@@ -3092,7 +3079,7 @@
             </tr>
             <tr style="border-bottom:1px solid #f1f5f9;">
               <td style="padding:8px 12px; font-weight:700; color:#1e293b;">대교협 70%컷 상향·적정·안정 대학 실명</td>
-              <td style="padding:8px 10px; text-align:center; color:#94a3b8;">블러 잠금</td>
+              <td style="padding:8px 10px; text-align:center;">요약 공개</td>
               <td style="padding:8px 10px; text-align:center; font-weight:800; color:#1d4ed8;">✓ 전체 수록</td>
               <td style="padding:8px 10px; text-align:center; font-weight:800; color:#b45309;">✓ 전체 수록</td>
             </tr>
