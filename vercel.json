@@ -10,6 +10,14 @@
       "destination": "/api/momkok-page?mode=sitemap&sub=real-majors"
     },
     {
+      "source": "/momkok-directory",
+      "destination": "/api/momkok-page?mode=directory"
+    },
+    {
+      "source": "/momkok-region/:sido",
+      "destination": "/api/momkok-page?mode=directory&sido=:sido"
+    },
+    {
       "source": "/momkok-landing",
       "destination": "/momkok-landing.html"
     },
@@ -125,7 +133,7 @@
   ],
   "crons": [
     {
-      "path": "/dynamic-sitemap.xml",
+      "path": "/api/momkok-page?mode=indexnow",
       "schedule": "0 0 * * *"
     }
   ]

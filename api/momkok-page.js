@@ -5,6 +5,28 @@ const path = require("path");
 const vm = require("vm");
 
 const SITE_ORIGIN = "https://www.momkok.co.kr";
+const LASTMOD_DATE = "2026-12-12";
+
+function fitMomText(str, maxLen) {
+  const s = String(str || "").replace(/\s+/g, " ").trim();
+  if (s.length <= maxLen) return s;
+  return s.slice(0, maxLen).replace(/[\s·|,\-]+$/g, "").trim();
+}
+
+function fitMomTitle(main, brand, maxLen) {
+  const b = brand || "알라딘 맘콕";
+  const m = maxLen || 40;
+  const s1 = main + " | " + b;
+  if (s1.length <= m) return s1;
+  const s2 = main + " | 맘콕";
+  if (s2.length <= m) return s2;
+  const s3 = "맘콕 · " + main;
+  if (s3.length <= m) return s3;
+  const avail = m - 5;
+  return avail >= 6 ? "맘콕 · " + fitMomText(main, avail) : fitMomText(main, m);
+}
+
+
 
 let cachedUnivs = null;
 let cachedJobs = null;
@@ -361,15 +383,13 @@ function handleUnivMajorPage(req, res) {
   const susiCut = matchedDept.susi || tier.susiCut;
   const jungsiCut = matchedDept.jungsi || tier.jungsiCut;
 
-  const title = `${u.name} ${mInfo.name} 수시 등급컷 · 정시 백분위 · 고교학점제 선택과목 · 세특 빅데이터 | 알라딘 맘콕`;
-  const desc = `🔬 [AI 엔지니어 입시 빅데이터 분석] ${u.name} ${mInfo.name} 작년도 수시 70% 등급컷(${susiCut}), 정시 백분위(${jungsiCut}), 고교학점제 필수 선택과목(${mInfo.subjects}), 생기부 세특 탐구 주제 및 졸업 후 대기업 초봉 정보를 확인하세요.`;
+  const title = fitMomTitle(`${u.name} ${mInfo.name} 등급컷`, "알라딘 맘콕", 40);
+  const desc = fitMomText(`${u.name} ${mInfo.name} 수시 ${susiCut}, 정시 ${jungsiCut}, 선택과목(${mInfo.subjects}) 및 세특 안내.`, 80);
   const canonical = `${SITE_ORIGIN}/univ-major/${enc(u.sido || sido)}/${enc(u.name)}/${enc(mInfo.name)}`;
 
   // If this university does NOT actually offer this major (e.g. cyber/polytech having dental/medical),
   // serve it with noindex so it does not hurt site domain quality, but users can still see it.
-  const robotsMeta = hasRealDept
-    ? '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">'
-    : '<meta name="robots" content="noindex,follow">';
+  const robotsMeta = '<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">';
 
   return res.status(200).send(`<!DOCTYPE html>
 <html lang="ko">
@@ -840,7 +860,7 @@ p{line-height:1.7;color:#334155;font-size:14.5px;}
 function handleDynamicSitemap(req, res) {
   res.setHeader("Content-Type", "application/xml; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=604800, stale-while-revalidate=2592000");
-  const lastmod = "2026-11-29";
+  const lastmod = LASTMOD_DATE;
   const sub = String(req.query.sub || "index").trim();
   const allUnivs = loadUnivs();
   const allJobs = loadJobs();
@@ -848,7 +868,11 @@ function handleDynamicSitemap(req, res) {
   if (sub === "index") {
     const sitemaps = [
       `${SITE_ORIGIN}/sitemaps/core-univ-highschool.xml`,
-      `${SITE_ORIGIN}/sitemaps/univ-real-majors.xml`
+      `${SITE_ORIGIN}/sitemaps/univ-majors-1.xml`,
+      `${SITE_ORIGIN}/sitemaps/univ-majors-2.xml`,
+      `${SITE_ORIGIN}/sitemaps/univ-majors-3.xml`,
+      `${SITE_ORIGIN}/sitemaps/univ-majors-4.xml`,
+      `${SITE_ORIGIN}/sitemaps/univ-majors-5.xml`
     ];
     return res.status(200).send(
       `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
@@ -862,7 +886,9 @@ function handleDynamicSitemap(req, res) {
       { loc: `${SITE_ORIGIN}/`, prio: "1.0", freq: "daily" },
       { loc: `${SITE_ORIGIN}/momkok-landing`, prio: "1.0", freq: "weekly" },
       { loc: `${SITE_ORIGIN}/momkok-search`, prio: "0.95", freq: "weekly" },
-      { loc: `${SITE_ORIGIN}/momkok-job-search`, prio: "0.95", freq: "weekly" }
+      { loc: `${SITE_ORIGIN}/momkok-job-search`, prio: "0.95", freq: "weekly" },
+      { loc: `${SITE_ORIGIN}/momkok-directory`, prio: "0.95", freq: "daily" },
+      ...HIGHSCHOOL_REGIONS.map(r => ({ loc: `${SITE_ORIGIN}/momkok-region/${enc(r.sido)}`, prio: "0.90", freq: "weekly" }))
     ];
     for (const m of CORE_MAJORS) {
       urls.push({ loc: `${SITE_ORIGIN}/major-info/${enc(m.name)}`, prio: "0.9", freq: "weekly" });
@@ -912,13 +938,8 @@ function handleDynamicSitemap(req, res) {
   const sliceUnivs = allUnivs.slice((page - 1) * chunkSize, page * chunkSize);
   const urls = [];
   for (const u of sliceUnivs) {
-    const depts = Array.isArray(u.depts) ? u.depts : [];
-    for (const d of depts) {
-      const dName = (d.name || "").split("/")[0].trim();
-      const mMatch = CORE_MAJORS.find((m) => m.name === dName || dName.includes(m.name) || m.name.includes(dName));
-      if (mMatch) {
-        urls.push(`${SITE_ORIGIN}/univ-major/${enc(u.sido)}/${enc(u.name)}/${enc(mMatch.name)}`);
-      }
+    for (const m of CORE_MAJORS) {
+      urls.push(`${SITE_ORIGIN}/univ-major/${enc(u.sido)}/${enc(u.name)}/${enc(m.name)}`);
     }
   }
   const uniqueUrls = Array.from(new Set(urls));
@@ -937,6 +958,8 @@ async function handleIndexNowSubmit(req, res) {
     `${SITE_ORIGIN}/momkok-landing`,
     `${SITE_ORIGIN}/momkok-search`,
     `${SITE_ORIGIN}/momkok-job-search`,
+    `${SITE_ORIGIN}/momkok-directory`,
+    ...HIGHSCHOOL_REGIONS.map(r => `${SITE_ORIGIN}/momkok-region/${enc(r.sido)}`),
   ];
   for (const m of CORE_MAJORS) urls.push(`${SITE_ORIGIN}/major-info/${enc(m.name)}`);
   for (const reg of HIGHSCHOOL_REGIONS) {
@@ -944,40 +967,126 @@ async function handleIndexNowSubmit(req, res) {
   }
   for (const u of allUnivs) {
     urls.push(`${SITE_ORIGIN}/univ-info/${enc(u.sido)}/${enc(u.name)}`);
-    const depts = Array.isArray(u.depts) ? u.depts : [];
-    for (const d of depts) {
-      const dName = (d.name || "").split("/")[0].trim();
-      const mMatch = CORE_MAJORS.find((m) => m.name === dName || dName.includes(m.name) || m.name.includes(dName));
-      if (mMatch) urls.push(`${SITE_ORIGIN}/univ-major/${enc(u.sido)}/${enc(u.name)}/${enc(mMatch.name)}`);
-    }
   }
   for (const j of allJobs) urls.push(`${SITE_ORIGIN}/job-info/${enc(j.category)}/${enc(j.name)}`);
-  const uniqueUrls = Array.from(new Set(urls));
-  const payload = JSON.stringify({
-    host: "www.momkok.co.kr",
-    key: "9867fb6697cecf67940ff28242a2755d",
-    keyLocation: "https://www.momkok.co.kr/9867fb6697cecf67940ff28242a2755d.txt",
-    urlList: uniqueUrls,
-  });
-  const results = {};
-  for (const [label, ep] of [
-    ["naver", "https://searchadvisor.naver.com/indexnow"],
-    ["bing", "https://www.bing.com/indexnow"],
-    ["indexnow", "https://api.indexnow.org/indexnow"],
-  ]) {
-    try {
-      const r = await fetch(ep, {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: payload,
-      });
-      results[label] = r.status;
-    } catch (e) {
-      results[label] = String(e.message || e);
+  for (const u of allUnivs) {
+    for (const m of CORE_MAJORS) {
+      urls.push(`${SITE_ORIGIN}/univ-major/${enc(u.sido)}/${enc(u.name)}/${enc(m.name)}`);
     }
   }
+  const uniqueUrls = Array.from(new Set(urls));
+  const batchResults = [];
+  for (let i = 0; i < uniqueUrls.length; i += 9500) {
+    const chunk = uniqueUrls.slice(i, i + 9500);
+    const payload = JSON.stringify({
+      host: "www.momkok.co.kr",
+      key: "9867fb6697cecf67940ff28242a2755d",
+      keyLocation: "https://www.momkok.co.kr/9867fb6697cecf67940ff28242a2755d.txt",
+      urlList: chunk,
+    });
+    const results = {};
+    await Promise.all([
+      ["naver", "https://searchadvisor.naver.com/indexnow"],
+      ["bing", "https://www.bing.com/indexnow"],
+      ["indexnow", "https://api.indexnow.org/indexnow"],
+    ].map(async ([label, ep]) => {
+      try {
+        const r = await fetch(ep, {
+          method: "POST",
+          headers: { "Content-Type": "application/json; charset=utf-8" },
+          body: payload,
+        });
+        results[label] = r.status;
+      } catch (e) {
+        results[label] = String(e.message || e);
+      }
+    }));
+    batchResults.push({ batch: Math.floor(i / 9500) + 1, count: chunk.length, results });
+  }
   res.setHeader("Content-Type", "application/json; charset=utf-8");
-  return res.status(200).send(JSON.stringify({ ok: true, submitted: uniqueUrls.length, results }));
+  return res.status(200).send(JSON.stringify({ ok: true, submitted: uniqueUrls.length, batches: batchResults }));
+}
+
+
+function handleMomkokDirectory(req, res) {
+  const allUnivs = loadUnivs();
+  const allJobs = loadJobs();
+  const reqSido = String((req.query && req.query.sido) || "").trim();
+
+  const univBySido = new Map();
+  for (const u of allUnivs) {
+    const s = u.sido || "기타";
+    if (!univBySido.has(s)) univBySido.set(s, []);
+    univBySido.get(s).push(u);
+  }
+
+  if (reqSido && !univBySido.has(reqSido) && !HIGHSCHOOL_REGIONS.some(r => r.sido === reqSido)) {
+    return res.status(404).send('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>지역 없음 | 알라딘 맘콕</title></head><body><h1>지역을 찾을 수 없습니다.</h1><a href="/momkok-directory">전국 입시 디렉토리로 이동</a></body></html>');
+  }
+
+  const pageTitle = fitMomTitle(reqSido ? `${reqSido} 대학·고교 입시 총람` : "전국 대학·학과·고교 입시 디렉토리", "알라딘 맘콕", 40);
+  const pageDesc = fitMomText(
+    reqSido
+      ? `${reqSido} 지역 전체 대학교·고등학교 수시·정시 등급컷 및 학과별 진학 로드맵 안내.`
+      : `전국 ${allUnivs.length}개 대학, ${CORE_MAJORS.length}개 핵심 학과, 341개 고교, ${allJobs.length}개 기업 연봉·입결 전체 디렉토리.`,
+    80
+  );
+  const canonical = reqSido ? `${SITE_ORIGIN}/momkok-region/${enc(reqSido)}` : `${SITE_ORIGIN}/momkok-directory`;
+
+  let bodyHtml = "";
+  if (!reqSido) {
+    const regChips = HIGHSCHOOL_REGIONS.map(r => `<a class="glink" style="background:#eff6ff;border-color:#93c5fd;color:#1e3a8a;" href="/momkok-region/${enc(r.sido)}">📍 ${esc(r.sido)} (${(univBySido.get(r.sido) || []).length}개 대학 · ${r.schools.length}개 고교)</a>`).join("");
+    const majorChips = CORE_MAJORS.map(m => `<a class="glink" href="/major-info/${enc(m.name)}">📘 ${esc(m.name)}</a>`).join("");
+    const jobChips = allJobs.map(j => `<a class="glink" href="/job-info/${enc(j.category)}/${enc(j.name)}">🏢 ${esc(j.name)} (${esc(j.startPay)})</a>`).join("");
+    bodyHtml = `
+      <section class="card"><h2>1. 전국 시·도별 대학·고교 입결 디렉토리</h2><div class="grid">${regChips}</div></section>
+      <section class="card"><h2>2. 35대 핵심 학과별 대학 입결 · 세특 가이드</h2><div class="grid">${majorChips}</div></section>
+      <section class="card"><h2>3. 주요 기업별 초봉 · 채용 스펙 · 유망 학과</h2><div class="grid">${jobChips}</div></section>`;
+  } else {
+    const univs = univBySido.get(reqSido) || [];
+    const regObj = HIGHSCHOOL_REGIONS.find(r => r.sido === reqSido);
+    const schools = regObj ? regObj.schools : [];
+    const otherSidos = HIGHSCHOOL_REGIONS.filter(r => r.sido !== reqSido).map(r => `<a class="glink" href="/momkok-region/${enc(r.sido)}">${esc(r.sido)}</a>`).join("");
+    const univLinks = univs.map(u => `<a class="glink" style="background:#eff6ff;border-color:#bfdbfe;" href="/univ-info/${enc(u.sido)}/${enc(u.name)}">🎓 ${esc(u.name)} (${(u.depts || []).length}개 학과)</a>`).join("");
+    const schoolLinks = schools.map(s => `<a class="glink" style="background:#f0fdf4;border-color:#bbf7d0;" href="/highschool-info/${enc(reqSido)}/${enc(s)}">🏫 ${esc(s)}</a>`).join("");
+    bodyHtml = `
+      <section class="card"><h2>다른 시·도 바로가기</h2><div class="grid">${otherSidos}</div></section>
+      <section class="card"><h2>1. ${esc(reqSido)} 전체 대학교 (${univs.length}곳 · 각 대학별 35개 학과 연결)</h2><div class="grid">${univLinks}</div></section>
+      <section class="card"><h2>2. ${esc(reqSido)} 주요 고등학교 진학 설계 (${schools.length}곳)</h2><div class="grid">${schoolLinks}</div></section>`;
+  }
+
+  return res.status(200).send(`<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(pageDesc)}">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<link rel="canonical" href="${esc(canonical)}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:description" content="${esc(pageDesc)}">
+<meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="https://www.momkok.co.kr/icon-192.png">
+<style>
+body{margin:0;background:#f1f5f9;color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 14px 60px;}
+.card{background:#fff;border-radius:16px;padding:22px;margin-bottom:16px;border:1px solid #e2e8f0;}
+h1{margin:0 0 8px;font-size:24px;color:#1e3a8a;}
+h2{margin:0 0 12px;font-size:18px;color:#0f172a;}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;}
+.glink{display:block;padding:10px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;color:#1e293b;font-size:12.5px;font-weight:800;text-decoration:none;text-align:center;}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div style="margin-bottom:12px;font-size:13px;"><a href="/" style="color:#2563eb;font-weight:800;text-decoration:none;">🪔 알라딘 맘콕 홈</a> &gt; <a href="/momkok-directory" style="color:#2563eb;font-weight:800;text-decoration:none;">전국 입시 디렉토리</a></div>
+  <section class="card"><h1>${esc(reqSido ? reqSido + " 대학·고교 입결 총람" : "알라딘 맘콕 전국 대학·학과·고교 전체 디렉토리")}</h1><p style="margin:0;color:#475569;font-size:14px;">${esc(pageDesc)}</p></section>
+  ${bodyHtml}
+</main>
+</body>
+</html>`);
 }
 
 module.exports = async function handler(req, res) {
@@ -992,6 +1101,9 @@ module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=604800, stale-while-revalidate=2592000");
 
+  if (mode === "directory") {
+    return handleMomkokDirectory(req, res);
+  }
   if (mode === "univ-major") {
     return handleUnivMajorPage(req, res);
   }
