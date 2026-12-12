@@ -187,8 +187,18 @@
         gap: 18px;
         width: 100%;
       }
+      .mk-dual-widget-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+        margin: 22px 0;
+        align-items: stretch;
+      }
+      @media (max-width: 960px) {
+        .mk-dual-widget-row { grid-template-columns: 1fr; }
+      }
       @media print {
-        .mk-left-col-wrapper, #momkokCompactUnivMount, .mk-univ-box, #momkokUnivMount {
+        .mk-left-col-wrapper, .mk-dual-widget-row, #mkDualWidgetRow, #momkokCompactUnivMount, #momkokCompactJobMount, .mk-univ-box, #momkokUnivMount {
           display: none !important;
         }
       }
@@ -1039,26 +1049,33 @@
 
   function mountCompactUnivBox() {
     if (window.location.search.includes('view=')) return;
+    const splitView = document.querySelector('#tab-service .portal-split-view') || document.querySelector('.portal-split-view');
     const phoneFrame = document.querySelector('#tab-service .phone-simulator-frame') || document.querySelector('.phone-simulator-frame');
     if (!phoneFrame || !phoneFrame.parentNode) return;
 
     const oldMount = document.getElementById('momkokUnivMount');
     if (oldMount) oldMount.remove();
 
-    let wrapper = phoneFrame.parentNode.querySelector('.mk-left-col-wrapper');
-    if (!wrapper) {
-      wrapper = document.createElement('div');
-      wrapper.className = 'mk-left-col-wrapper';
-      phoneFrame.parentNode.insertBefore(wrapper, phoneFrame);
-      wrapper.appendChild(phoneFrame);
+    // 기존 좌측 래퍼에 남아있다면 분리해 좌/우 균형 유지
+    const targetParent = (splitView && splitView.parentNode) ? splitView.parentNode : phoneFrame.parentNode;
+    let dualRow = document.getElementById('mkDualWidgetRow');
+    if (!dualRow) {
+      dualRow = document.createElement('div');
+      dualRow.id = 'mkDualWidgetRow';
+      dualRow.className = 'mk-dual-widget-row';
+      if (splitView && splitView.parentNode) {
+        splitView.parentNode.insertBefore(dualRow, splitView.nextSibling);
+      } else {
+        targetParent.appendChild(dualRow);
+      }
     }
 
     let mountNode = document.getElementById('momkokCompactUnivMount');
     if (!mountNode) {
       mountNode = document.createElement('div');
       mountNode.id = 'momkokCompactUnivMount';
-      wrapper.appendChild(mountNode);
     }
+    dualRow.appendChild(mountNode);
 
     renderWidget(mountNode);
 
@@ -1066,8 +1083,8 @@
     if (!jobMountNode) {
       jobMountNode = document.createElement('div');
       jobMountNode.id = 'momkokCompactJobMount';
-      wrapper.appendChild(jobMountNode);
     }
+    dualRow.appendChild(jobMountNode);
 
     renderJobWidget(jobMountNode);
   }

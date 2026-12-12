@@ -2636,23 +2636,69 @@
       }
     }[tier] || {};
 
+    const tierSampleExtra = `
+      <div style="margin-top:16px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; text-align:left;">
+        <div style="border:1.5px solid #93c5fd; background:linear-gradient(180deg, #eff6ff 0%, #ffffff 55%); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+              <span style="background:#dbeafe; color:#1e40af; font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px;">기본형 실전 바인더 · 전 20장</span>
+              <strong style="font-size:16px; font-weight:900; color:#1d4ed8;">49,000원</strong>
+            </div>
+            <div style="font-size:14.5px; font-weight:900; color:#0f172a; margin-bottom:6px;">진로 적성 · 목표대학 · 고교학점제 20장</div>
+            <ul style="margin:0; padding-left:16px; font-size:12.5px; color:#334155; line-height:1.65;">
+              <li>선천 기질·학습 심리 및 시험장 감점 교정</li>
+              <li>대교협 70%컷 상향·적정·안정 대학 총람</li>
+              <li>2028 고교학점제 선택과목·세특·루틴표</li>
+            </ul>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+            <button type="button" onclick="if(window.openSampleModal)openSampleModal('basic')" style="flex:1; min-width:130px; padding:10px 10px; border-radius:9px; border:1.5px solid #1d4ed8; background:#fff; color:#1e40af; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">📄 20장 전체 샘플</button>
+            <button type="button" onclick="if(window.onTierTabClick)onTierTabClick('basic')" style="flex:1; min-width:110px; padding:10px 10px; border-radius:9px; border:none; background:#2563eb; color:#fff; font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap;">🔑 49,000원 신청</button>
+          </div>
+        </div>
+        <div style="border:1.5px solid #f59e0b; background:linear-gradient(180deg, #fffbeb 0%, #ffffff 55%); border-radius:14px; padding:18px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:8px;">
+              <span style="background:#fef3c7; color:#b45309; font-size:11px; font-weight:900; padding:3px 8px; border-radius:6px;">★ VIP 마스터팩 · 전 35장</span>
+              <strong style="font-size:16px; font-weight:900; color:#b45309;">99,000원</strong>
+            </div>
+            <div style="font-size:14.5px; font-weight:900; color:#0f172a; margin-bottom:6px;">20장 전권 + 수시6장·세특·자소서 15장 추가</div>
+            <ul style="margin:0; padding-left:16px; font-size:12.5px; color:#334155; line-height:1.65;">
+              <li>49,000원 기본형 제1장~20장 전권 통합</li>
+              <li>수시 6장 원서 조합·A+ 세특 탐구 초안</li>
+              <li>학원비 다이어트·면접/자소서·3개년 로드맵</li>
+            </ul>
+          </div>
+          <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap;">
+            <button type="button" onclick="if(window.openSampleModal)openSampleModal('master')" style="flex:1; min-width:130px; padding:10px 10px; border-radius:9px; border:1.5px solid #b45309; background:#fff; color:#b45309; font-size:12.5px; font-weight:800; cursor:pointer; white-space:nowrap;">👑 35장 전체 샘플</button>
+            <button type="button" onclick="if(window.onTierTabClick)onTierTabClick('master')" style="flex:1; min-width:110px; padding:10px 10px; border-radius:9px; border:none; background:#d97706; color:#fff; font-size:12.5px; font-weight:900; cursor:pointer; white-space:nowrap;">👑 99,000원 신청</button>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:14px; padding:12px 16px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:12.5px; color:#334155;">
+        <span>👨‍👩‍👧‍👦 <strong>다자녀 안심 혜택:</strong> 결제 1회로 첫째+둘째 자녀까지 총 2회 맞춤 PDF 영구 소장</span>
+        <span style="color:#1e40af; font-weight:800;">※ 입금 확인 즉시 휴대폰 알림번호(4자리) 문자 발송</span>
+      </div>
+    `;
+
     const standbyHTML = `
-      <div style="border:1px solid #e2e8f0; background:#ffffff; box-shadow:0 8px 24px rgba(15,23,42,0.06); border-radius:16px; padding:44px 28px; text-align:center; margin:10px 0;">
-        <div style="display:inline-block; background:${cfg.color}; color:#fff; font-size:12px; font-weight:900; padding:5px 14px; border-radius:99px; margin-bottom:14px;">
+      <div style="border:1px solid #e2e8f0; background:#ffffff; box-shadow:0 8px 24px rgba(15,23,42,0.06); border-radius:16px; padding:34px 24px; text-align:center; margin:4px 0 0;">
+        <div style="display:inline-block; background:${cfg.color}; color:#fff; font-size:12px; font-weight:900; padding:5px 14px; border-radius:99px; margin-bottom:12px;">
           ${cfg.badge}
         </div>
-        <h3 style="font-size:21px; font-weight:900; color:#0f172a; margin-bottom:12px; line-height:1.4;">
+        <h3 style="font-size:20px; font-weight:900; color:#0f172a; margin-bottom:10px; line-height:1.4;">
           ${cfg.title}
         </h3>
-        <p style="font-size:14px; color:#334155; line-height:1.75; max-width:640px; margin:0 auto 20px;">
+        <p style="font-size:13.5px; color:#334155; line-height:1.7; max-width:640px; margin:0 auto 16px;">
           ${cfg.desc}
         </p>
-        <div style="display:inline-flex; align-items:center; gap:8px; background:#ffffff; border:1.5px solid ${cfg.border}; padding:10px 18px; border-radius:10px; font-size:13px; font-weight:800; color:${cfg.color};">
+        <div style="display:inline-flex; align-items:center; gap:8px; background:#ffffff; border:1.5px solid ${cfg.border}; padding:9px 16px; border-radius:10px; font-size:12.5px; font-weight:800; color:${cfg.color}; flex-wrap:wrap; justify-content:center;">
           <span>👈 왼쪽 진단기 [1단계]부터 차례대로 선택해 주세요</span>
           <span style="color:#64748b;">|</span>
           <span>${cfg.steps}</span>
         </div>
       </div>
+      ${tierSampleExtra}
     `;
 
     if (freeEl) {
@@ -2899,6 +2945,64 @@ ${directUrl}`;
       };
     });
   }
+
+  window.buildMomkokExampleReportHtml = function (tier) {
+    const sampleData = {
+      grade: '중학교 2학년',
+      mode: 'GUIDE',
+      sido: '광주',
+      sigun: '북구',
+      school: '양산중학교',
+      gender: '남성(남학생)',
+      birthYear: '2012',
+      birthMonth: '5',
+      birthDay: '14',
+      birthTime: '오전 (05시~11시 · 아침 집중형)',
+      blood: 'A형',
+      energy: '내향·신중 집중형',
+      dailyHours: '1~2시간 (보통수준)',
+      style: '개념 이해는 빠르나 서술형·조건 실수 반복',
+      schoolLevel: '일반 평준화 학교 · 시험 난이도 보통 (평균 수준 중·고교)',
+      rank: '3등급대 (3.0~3.9등급 / 중학교 B등급권 · 상위 40%)',
+      goalUni: '전남대·부산대 · 지거국 및 수도권 공과대학',
+      favSubj: '수학 · 과학',
+      hateSubj: '국어 비문학 독해',
+      testHabit: '아는 문제 계산·조건 실수로 날림',
+      mockGap: '학교 내신보다 전국 모의고사 등급이 1~2등급 더 낮게 나옴 (수능 최저 위험)',
+      reaction: '분하고 억울해하며 자책하다가 슬럼프에 빠짐',
+      masterFocus: '작년도 대교협 70%컷 기반 수시 6장(상향2·적정2·안정2) 원서 조합 & 생기부 세특 초안',
+      majorField: '공학·IT·컴퓨터·AI·반도체',
+      majorDetail: '컴퓨터공학과',
+      gpa: '3.5 ~ 3.9 (안정권 학점)',
+      langScore: '토익 700~845 / 오픽 IM1~IM3 (기본 충족)',
+      certStr: '정보처리기사',
+      careerGoal: '삼성·현대·SK·LG 등 10대 대기업 · 금융권',
+      bottleneck: '직무 관련 인턴·실무 프로젝트 경험 보완 필요',
+      avoidEnv: '실적 압박 대면 영업',
+      salaryLoc: '수도권·주요 거점 / 초봉 4,500만 원 이상',
+      careerMasterFocus: '지원동기·직무역량·성장과정·입사후포부 4대 자소서 완성본',
+      worry: '수학 80점대 정체 해소 및 고교 진학·대입 합격 로드맵',
+      phone: '010-0000-0000'
+    };
+    const tempAnal = getTemperamentDeepAnalysis(
+      sampleData.blood, sampleData.energy, sampleData.style,
+      sampleData.dailyHours, sampleData.birthYear, sampleData.birthMonth
+    );
+    const schoolAnal = analyzeSchoolSpecificDifficulty(
+      sampleData.sido, sampleData.sigun, sampleData.school, sampleData.schoolLevel
+    );
+    const admEval = evaluateStudentAdmissionReality(
+      sampleData.rank, sampleData.goalUni, schoolAnal, sampleData.dailyHours, sampleData.style
+    );
+    const carEval = evaluateCareerReality(
+      sampleData.school, sampleData.majorField, sampleData.majorDetail,
+      sampleData.gpa, sampleData.certStr, sampleData.langScore,
+      sampleData.careerGoal, sampleData.bottleneck, sampleData.energy, sampleData.blood, sampleData.style
+    );
+    return tier === 'basic'
+      ? buildBasicReport20Pages(sampleData, tempAnal, schoolAnal, admEval, carEval)
+      : buildMasterReport35Pages(sampleData, tempAnal, schoolAnal, admEval, carEval);
+  };
 
   function initMomkokEngine() {
     state.tier = detectInitialTier();
